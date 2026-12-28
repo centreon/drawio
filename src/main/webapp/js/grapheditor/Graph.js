@@ -1258,7 +1258,7 @@ Graph = function(container, model, renderHint, stylesheet, themes, standalone)
 				{
 					this.setCellDimensions(cell, 20, 20); // or change it to 84, to see with romain
 				}
-				else if(style && !['GEOMETRIC', 'TAG', 'SWITCH'].includes(style) && geo.width <= 84)
+				else if(style && !['GEOMETRIC', 'TAG'].includes(style) && !this.isCentreonImageStyle(style) && geo.width <= 84)
 				{
 					this.setCellDimensions(cell, 84, 84);
 				}
@@ -11642,15 +11642,21 @@ if (typeof mxVertexHandler !== 'undefined')
 			}
 		}
 
-		Graph.prototype.handleCentreonStyleChangeForCells = function(cells, value)
+		// The styles that are not built in the editor are images of the Centreon module.
+		Graph.prototype.isCentreonImageStyle = function(style)
+		{
+			return /^[A-Z][A-Z_]*$/.test(style) && !['DEFAULT', 'GEOMETRIC', 'ICON', 'TAG', 'WEATHER'].includes(style);
+		}
+
+		Graph.prototype.handleCentreonStyleChangeForCells = function(cells, value, size)
 		{
 			cells.forEach((cell) => {
 				var cellStyle = this.getModel().getStyle(cell);
-				this.handleCentreonStyleChange(cell, cellStyle, value)
+				this.handleCentreonStyleChange(cell, cellStyle, value, size)
 			})
 		}
 
-		Graph.prototype.handleCentreonStyleChange = function(cell, cellStyle, value)
+		Graph.prototype.handleCentreonStyleChange = function(cell, cellStyle, value, imageSize)
 		{
 			if(value === 'GEOMETRIC' && !cellStyle.includes('style=GEOMETRIC;'))
 			{
@@ -11661,9 +11667,10 @@ if (typeof mxVertexHandler !== 'undefined')
 				this.setCellDimensions(cell, 84, 84);
 			}
 
-			var hasOwnShape = cellStyle.includes('style=TAG;') || cellStyle.includes('style=SWITCH;');
+			var formerStyle = this.getCellStyle(cell)['style'];
+			var hasOwnShape = formerStyle === 'TAG' || this.isCentreonImageStyle(formerStyle);
 
-			if(hasOwnShape && !cellStyle.includes('style=' + value + ';'))
+			if(hasOwnShape && formerStyle !== value)
 			{
 				var size = value === 'GEOMETRIC' ? 20 : 84;
 				this.setCellDimensions(cell, size, size);
@@ -11680,10 +11687,10 @@ if (typeof mxVertexHandler !== 'undefined')
 				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_MIDDLE, [cell]);
 				this.setCellStyles(mxConstants.STYLE_LABEL_BACKGROUNDCOLOR, mxConstants.NONE, [cell]);
 			}
-			else if(value === 'SWITCH' && !cellStyle.includes('style=SWITCH;'))
+			else if(this.isCentreonImageStyle(value) && formerStyle !== value)
 			{
-				this.setCellDimensions(cell, 200, 40);
-				this.setCellStyles(mxConstants.STYLE_SHAPE, 'centreonSwitch', [cell]);
+				this.setCellDimensions(cell, imageSize ? imageSize.width : 200, imageSize ? imageSize.height : 40);
+				this.setCellStyles(mxConstants.STYLE_SHAPE, 'centreonImage', [cell]);
 				this.setCellStyles(mxConstants.STYLE_VERTICAL_LABEL_POSITION, mxConstants.ALIGN_BOTTOM, [cell]);
 				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_TOP, [cell]);
 			}
@@ -11720,8 +11727,8 @@ if (typeof mxVertexHandler !== 'undefined')
 				newStyle = this.getCellStyle(cell)['style'];
 			}
 
-			// TAG paints fillColor itself, SWITCH has its own colors.
-			var shouldHideFill = ['GEOMETRIC', 'TAG', 'SWITCH'].includes(newStyle) ||
+			// TAG paints fillColor itself, the images have their own colors.
+			var shouldHideFill = ['GEOMETRIC', 'TAG'].includes(newStyle) || this.isCentreonImageStyle(newStyle) ||
 				(newStyle === 'WEATHER'
 					? cell.getAttribute('displayWeatherStatusBackgroundColor') === 'true'
 					: cell.getAttribute('useBackgroundStatusColor') === 'true');
@@ -11765,7 +11772,7 @@ if (typeof mxVertexHandler !== 'undefined')
 			}
 			
 			const isResourceOrContainer = (typeCell === 'RESOURCE' || typeCell === 'CONTAINER');
-			if (isResourceOrContainer && (style === 'TAG' || style === 'SWITCH'))
+			if (isResourceOrContainer && (style === 'TAG' || this.isCentreonImageStyle(style)))
 			{
 				return Math.max(20, value);
 			}

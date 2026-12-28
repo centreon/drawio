@@ -93,12 +93,13 @@ label inside. The `centreonTag` shape is in `grapheditor/Shapes.js`; its size
 rules (130 x 32 by default, 20 at least, no maximum width) and its default
 colors are in `grapheditor/Graph.js`.
 
-### Switch style (`SWITCH`)
+### Styles drawn with an image of the module
 
-Hosts can be drawn as the front of a switch, with their name below. The
-`centreonSwitch` shape in `grapheditor/Shapes.js` draws `editor/switch.svg` from
-the images of the Centreon module; its size rules (200 x 40 by default, 20 at
-least) are in `grapheditor/Graph.js`.
+Any other style, `SWITCH` for example, is an image of the Centreon module with
+the name of the element below. The `centreonImage` shape in
+`grapheditor/Shapes.js` draws `editor/<style in lowercase>.svg`. The first size
+comes with the `setStyleProperties` message (`size`, 200 x 40 by default); the
+minimum is 20 (`grapheditor/Graph.js`). A new image needs no change here.
 
 ### `src/main/webapp/js/grapheditor/Actions.js` (+270 lines)
 

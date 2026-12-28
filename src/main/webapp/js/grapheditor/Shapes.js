@@ -494,21 +494,26 @@
 
 	mxCellRenderer.registerShape('centreonTag', CentreonTagShape);
 
-	// [CENTREON] Front of a switch. The image comes from the Centreon module; the
-	// image of the cell is kept for the other styles.
-	function CentreonSwitchShape()
+	// [CENTREON] Image of the Centreon module named after the style of the cell. The
+	// own image of the cell is kept for the other styles.
+	function CentreonImageShape()
 	{
 		mxImageShape.call(this);
 	};
 
-	mxUtils.extend(CentreonSwitchShape, mxImageShape);
+	mxUtils.extend(CentreonImageShape, mxImageShape);
 
-	CentreonSwitchShape.prototype.paintVertexShape = function(c, x, y, w, h)
+	CentreonImageShape.prototype.paintVertexShape = function(c, x, y, w, h)
 	{
-		c.image(x, y, w, h, Graph.prototype.getCentrenMapImagePath('editor/switch.svg'), true, false, false);
+		var name = String(this.style['style']).toLowerCase();
+
+		if(/^[a-z_]+$/.test(name))
+		{
+			c.image(x, y, w, h, Graph.prototype.getCentrenMapImagePath('editor/' + name + '.svg'), true, false, false);
+		}
 	};
 
-	mxCellRenderer.registerShape('centreonSwitch', CentreonSwitchShape);
+	mxCellRenderer.registerShape('centreonImage', CentreonImageShape);
 	
 	// Cube Shape, supports size style
 	function IsoRectangleShape()

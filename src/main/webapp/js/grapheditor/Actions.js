@@ -838,9 +838,11 @@ Actions.prototype.init = function()
 		// Several elements: their style when they all have the same one.
 		const centreonStyles = FilteredCells.map((cell) => graph.getCellStyle(cell)['style'] || 'ICON');
 		const hasSameStyle = centreonStyles.every((style) => style === centreonStyles[0]);
+		// Some styles only make sense for a host.
+		const hasOnlyHosts = FilteredCells.every((cell) => cell.getAttribute('resourceType') === 'HOST');
 
 		parent.postMessage(JSON.stringify({
-			mxObject: [{type: 'RESOURCE_AND_CONTAINER'}],
+			mxObject: [{type: 'RESOURCE_AND_CONTAINER'}, {hasOnlyHosts}],
 			mxStyle: hasSameStyle ? centreonStyles[0] : 'ICON',
 			event: 'setCentreonStyle',
 		}), '*');

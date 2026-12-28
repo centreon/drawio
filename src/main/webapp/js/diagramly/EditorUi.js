@@ -15229,7 +15229,7 @@
 							for (const [key, value] of Object.entries(data.data)) {
 								if(key === 'style')
 								{
-									graph.handleCentreonStyleChangeForCells(FilteredCells, value)
+									graph.handleCentreonStyleChangeForCells(FilteredCells, value, data.size)
 								}
 								graph.setCellStyles(key, value, FilteredCells);
 							}
@@ -15247,7 +15247,7 @@
 								var search = new RegExp(`${key}=(.+?);`, 'g');
 								if(key === 'style')
 								{
-									graph.handleCentreonStyleChange(cell, cellStyle, value);
+									graph.handleCentreonStyleChange(cell, cellStyle, value, data.size);
 									// handleCentreonStyleChange writes through the model
 									// (setCellStyles); re-read the cell's style so the
 									// final setStyle below preserves those changes.
