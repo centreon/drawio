@@ -86,6 +86,13 @@ Centreon does not need).
 
 ## Centreon-Specific Features
 
+### Name tag style (`TAG`)
+
+Resources and containers can use a name tag: a status bar on the left and the
+label inside. The `centreonTag` shape is in `grapheditor/Shapes.js`; its size
+rules (130 x 32 by default, 20 at least, no maximum width) and its default
+colors are in `grapheditor/Graph.js`.
+
 ### `src/main/webapp/js/grapheditor/Actions.js` (+270 lines)
 
 The largest and most functionally rich changed file. Defines how draw.io actions
