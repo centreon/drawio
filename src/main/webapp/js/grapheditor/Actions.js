@@ -835,24 +835,13 @@ Actions.prototype.init = function()
 			return;
 		}
 
-		if(FilteredCells.length === 1)
-		{
-			const FilteredCell = FilteredCells[0];
-			const styles = graph.getCellStyle(FilteredCell);
-			const centreonStyle = styles['style'];
-
-			parent.postMessage(JSON.stringify({
-				mxObject: [{type: 'RESOURCE_AND_CONTAINER'}],
-				mxStyle: centreonStyle || 'ICON',
-				event: 'setCentreonStyle',
-			}), '*');
-
-			return;
-		}
+		// Several elements: their style when they all have the same one.
+		const centreonStyles = FilteredCells.map((cell) => graph.getCellStyle(cell)['style'] || 'ICON');
+		const hasSameStyle = centreonStyles.every((style) => style === centreonStyles[0]);
 
 		parent.postMessage(JSON.stringify({
 			mxObject: [{type: 'RESOURCE_AND_CONTAINER'}],
-			mxStyle: 'ICON',
+			mxStyle: hasSameStyle ? centreonStyles[0] : 'ICON',
 			event: 'setCentreonStyle',
 		}), '*');
 

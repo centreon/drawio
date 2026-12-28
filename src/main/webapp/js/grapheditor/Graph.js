@@ -1258,7 +1258,7 @@ Graph = function(container, model, renderHint, stylesheet, themes, standalone)
 				{
 					this.setCellDimensions(cell, 20, 20); // or change it to 84, to see with romain
 				}
-				else if(style && style !== 'GEOMETRIC' && style !== 'TAG' && geo.width <= 84)
+				else if(style && !['GEOMETRIC', 'TAG', 'SWITCH'].includes(style) && geo.width <= 84)
 				{
 					this.setCellDimensions(cell, 84, 84);
 				}
@@ -11661,6 +11661,18 @@ if (typeof mxVertexHandler !== 'undefined')
 				this.setCellDimensions(cell, 84, 84);
 			}
 
+			var hasOwnShape = cellStyle.includes('style=TAG;') || cellStyle.includes('style=SWITCH;');
+
+			if(hasOwnShape && !cellStyle.includes('style=' + value + ';'))
+			{
+				var size = value === 'GEOMETRIC' ? 20 : 84;
+				this.setCellDimensions(cell, size, size);
+				this.setCellStyles(mxConstants.STYLE_SHAPE, mxConstants.SHAPE_IMAGE, [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_BOTTOM, [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_LABEL_POSITION, null, [cell]);
+				this.setCellStyles(mxConstants.STYLE_LABEL_BACKGROUNDCOLOR, null, [cell]);
+			}
+
 			if(value === 'TAG' && !cellStyle.includes('style=TAG;'))
 			{
 				this.setCellDimensions(cell, 130, 32);
@@ -11668,13 +11680,12 @@ if (typeof mxVertexHandler !== 'undefined')
 				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_MIDDLE, [cell]);
 				this.setCellStyles(mxConstants.STYLE_LABEL_BACKGROUNDCOLOR, mxConstants.NONE, [cell]);
 			}
-			else if(value !== 'TAG' && cellStyle.includes('style=TAG;'))
+			else if(value === 'SWITCH' && !cellStyle.includes('style=SWITCH;'))
 			{
-				var size = value === 'GEOMETRIC' ? 20 : 84;
-				this.setCellDimensions(cell, size, size);
-				this.setCellStyles(mxConstants.STYLE_SHAPE, mxConstants.SHAPE_IMAGE, [cell]);
-				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_BOTTOM, [cell]);
-				this.setCellStyles(mxConstants.STYLE_LABEL_BACKGROUNDCOLOR, null, [cell]);
+				this.setCellDimensions(cell, 200, 40);
+				this.setCellStyles(mxConstants.STYLE_SHAPE, 'centreonSwitch', [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_LABEL_POSITION, mxConstants.ALIGN_BOTTOM, [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_TOP, [cell]);
 			}
 
 			if(value === 'WEATHER' && !cellStyle.includes('style=WEATHER;'))
@@ -11709,8 +11720,8 @@ if (typeof mxVertexHandler !== 'undefined')
 				newStyle = this.getCellStyle(cell)['style'];
 			}
 
-			// TAG paints fillColor itself.
-			var shouldHideFill = newStyle === 'GEOMETRIC' || newStyle === 'TAG' ||
+			// TAG paints fillColor itself, SWITCH has its own colors.
+			var shouldHideFill = ['GEOMETRIC', 'TAG', 'SWITCH'].includes(newStyle) ||
 				(newStyle === 'WEATHER'
 					? cell.getAttribute('displayWeatherStatusBackgroundColor') === 'true'
 					: cell.getAttribute('useBackgroundStatusColor') === 'true');
@@ -11754,7 +11765,7 @@ if (typeof mxVertexHandler !== 'undefined')
 			}
 			
 			const isResourceOrContainer = (typeCell === 'RESOURCE' || typeCell === 'CONTAINER');
-			if (isResourceOrContainer && style === 'TAG')
+			if (isResourceOrContainer && (style === 'TAG' || style === 'SWITCH'))
 			{
 				return Math.max(20, value);
 			}
