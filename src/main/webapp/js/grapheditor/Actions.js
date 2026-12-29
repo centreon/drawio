@@ -847,7 +847,7 @@ Actions.prototype.init = function()
 			event: 'setCentreonStyle',
 		}), '*');
 
-	}, null, null,  Editor.ctrlKey + '+E');
+	});
 	this.addAction('createMapFromContainer', function()
 {
 	var cell = graph.getSelectionCell() || graph.getModel().getRoot();

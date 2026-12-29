@@ -1500,12 +1500,15 @@ Menus.prototype.createPopupMenu = function(menu, cell, evt)
 		}
 
 
-		if (showContextualMenu && contextualMenuCellType.includes(typeCell)) {
-			this.addMenuItems(menu, ['editData'], null, evt);
-		}
+		const styleableCells = this.editorUi.editor.graph.getSelectionCells().filter((selectedCell) =>
+			contextualMenuResourceAndContainerType.includes(selectedCell.getAttribute('type')));
 
-		if (showContextualMenu && contextualMenuResourceAndContainerType.includes(typeCell)) {
-			this.addMenuItems(menu, ['editCentreonStyle'], null, evt);
+		// "Edit data" also changes the style, but of one element only.
+		if (showContextualMenu && styleableCells.length > 1) {
+			this.addMenuItem(menu, 'editCentreonStyle', null, evt, null,
+				`${mxResources.get('editCentreonStyle')} (${styleableCells.length})`);
+		} else if (showContextualMenu && contextualMenuCellType.includes(typeCell)) {
+			this.addMenuItems(menu, ['editData'], null, evt);
 		}
 
 		if (cell.getAttribute('viewId') && cell.getAttribute('label') && typeCell === 'CONTAINER') {
