@@ -471,6 +471,49 @@
 	};
 
 	mxCellRenderer.registerShape('waypoint', WaypointShape);
+
+	// [CENTREON] Name tag: status bar on the left, thin border, label inside. The
+	// bar is gray here, as the editor does not know the status.
+	function CentreonTagShape()
+	{
+		mxRectangleShape.call(this);
+	};
+
+	mxUtils.extend(CentreonTagShape, mxRectangleShape);
+
+	CentreonTagShape.prototype.paintVertexShape = function(c, x, y, w, h)
+	{
+		c.setStrokeColor(mxConstants.NONE);
+		c.setFillColor('#999999');
+		c.roundrect(x, y, w, h, 5, 5);
+		c.fill();
+		c.setFillColor(this.fill || '#1b2f5c');
+		c.roundrect(x + 7, y + 1.5, Math.max(0, w - 8.5), Math.max(0, h - 3), 3.5, 3.5);
+		c.fill();
+	};
+
+	mxCellRenderer.registerShape('centreonTag', CentreonTagShape);
+
+	// [CENTREON] Image of the Centreon module named after the style of the cell. The
+	// own image of the cell is kept for the other styles.
+	function CentreonImageShape()
+	{
+		mxImageShape.call(this);
+	};
+
+	mxUtils.extend(CentreonImageShape, mxImageShape);
+
+	CentreonImageShape.prototype.paintVertexShape = function(c, x, y, w, h)
+	{
+		var name = String(this.style['style']).toLowerCase();
+
+		if(/^[a-z_]+$/.test(name))
+		{
+			c.image(x, y, w, h, Graph.prototype.getCentrenMapImagePath('editor/' + name + '.svg'), true, false, false);
+		}
+	};
+
+	mxCellRenderer.registerShape('centreonImage', CentreonImageShape);
 	
 	// Cube Shape, supports size style
 	function IsoRectangleShape()

@@ -125,8 +125,8 @@ async function main()
             fr: "Créer une carte à partir d'un conteneur",
           },
           editCentreonStyle: {
-            en: 'Edit Centreon style',
-            fr: 'Modifier le style Centreon',
+            en: 'Change style',
+            fr: 'Changer le style',
           },
           editContainerDataToOpen: {
             en: 'To be able to edit the container, name it and then save the view.',

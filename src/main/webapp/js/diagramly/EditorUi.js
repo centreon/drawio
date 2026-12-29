@@ -9758,6 +9758,17 @@
 		var graphDblClick= graph.dblClick;
 		graph.dblClick = function(evt, cell)
 		{
+			// A container opens its map. A link keeps the edition of its label.
+			if (cell != null && this.isCellEditable(cell) && ui.menus.hasCentreonData(cell) &&
+				['RESOURCE', 'WIDGET', 'MEDIA'].includes(cell.getAttribute('type')))
+			{
+				this.setSelectionCell(cell);
+				ui.actions.get('editData').funct();
+				mxEvent.consume(evt);
+
+				return;
+			}
+
 			if(cell !== null && cell.getAttribute('type') === 'CONTAINER') {
 
 				if (cell.getAttribute('viewId') && cell.getAttribute('label') ) {					
@@ -15229,7 +15240,7 @@
 							for (const [key, value] of Object.entries(data.data)) {
 								if(key === 'style')
 								{
-									graph.handleCentreonStyleChangeForCells(FilteredCells, value)
+									graph.handleCentreonStyleChangeForCells(FilteredCells, value, data.size)
 								}
 								graph.setCellStyles(key, value, FilteredCells);
 							}
@@ -15247,7 +15258,7 @@
 								var search = new RegExp(`${key}=(.+?);`, 'g');
 								if(key === 'style')
 								{
-									graph.handleCentreonStyleChange(cell, cellStyle, value);
+									graph.handleCentreonStyleChange(cell, cellStyle, value, data.size);
 									// handleCentreonStyleChange writes through the model
 									// (setCellStyles); re-read the cell's style so the
 									// final setStyle below preserves those changes.

@@ -86,6 +86,21 @@ Centreon does not need).
 
 ## Centreon-Specific Features
 
+### Name tag style (`TAG`)
+
+Resources and containers can use a name tag: a status bar on the left and the
+label inside. The `centreonTag` shape is in `grapheditor/Shapes.js`; its size
+rules (130 x 32 by default, 20 at least, no maximum width) and its default
+colors are in `grapheditor/Graph.js`.
+
+### Styles drawn with an image of the module
+
+Any other style, `SWITCH` for example, is an image of the Centreon module with
+the name of the element below. The `centreonImage` shape in
+`grapheditor/Shapes.js` draws `editor/<style in lowercase>.svg`. The first size
+comes with the `setStyleProperties` message (`size`, 200 x 40 by default); the
+minimum is 20 (`grapheditor/Graph.js`). A new image needs no change here.
+
 ### `src/main/webapp/js/grapheditor/Actions.js` (+270 lines)
 
 The largest and most functionally rich changed file. Defines how draw.io actions
@@ -118,7 +133,10 @@ editor would expose in a confusing raw format.
 
 #### `editCentreonStyle` action (new)
 
-Sends the selected cell's `style` attribute (`'ICON'`, `'WEATHER'`, or
+Changes the style of several elements at once; for a single one, `editData` is
+enough.
+
+Sends the selected cells' `style` attribute (`'ICON'`, `'WEATHER'`, or
 `'GEOMETRIC'`) to the parent via `postMessage` with event `'setCentreonStyle'`.
 The parent then shows its own style-picker UI.
 
@@ -256,8 +274,11 @@ and selection. Centreon's version removes all of these and replaces them with:
 - Edit items: delete, cut, copy, duplicate, lock
 - Arrange items (via `addPopupMenuArrangeItems`)
 - Centreon items, shown conditionally by cell type:
-  - `editData` for LINK/MEDIA/RESOURCE/WIDGET/CONTAINER
-  - `editCentreonStyle` for RESOURCE and CONTAINER
+  - `editData` for LINK/MEDIA/RESOURCE/WIDGET/CONTAINER, highlighted at the top of
+    the menu (`addPopupMenuMainItem`). A double click on a RESOURCE, WIDGET or
+    MEDIA opens it too
+  - `editCentreonStyle` ("Change style (n)") instead of `editData` when several
+    RESOURCE or CONTAINER cells are selected
   - `createMapFromContainer` and `editContent` for CONTAINER cells with both
     `viewId` and `label`
   - LINK_LEGEND widgets and SIMPLE-type links are excluded from Centreon items

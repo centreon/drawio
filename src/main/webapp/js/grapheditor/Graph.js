@@ -1258,7 +1258,7 @@ Graph = function(container, model, renderHint, stylesheet, themes, standalone)
 				{
 					this.setCellDimensions(cell, 20, 20); // or change it to 84, to see with romain
 				}
-				else if(style && style !== 'GEOMETRIC' && geo.width <= 84)
+				else if(style && !['GEOMETRIC', 'TAG'].includes(style) && !this.isCentreonImageStyle(style) && geo.width <= 84)
 				{
 					this.setCellDimensions(cell, 84, 84);
 				}
@@ -11642,15 +11642,21 @@ if (typeof mxVertexHandler !== 'undefined')
 			}
 		}
 
-		Graph.prototype.handleCentreonStyleChangeForCells = function(cells, value)
+		// The styles that are not built in the editor are images of the Centreon module.
+		Graph.prototype.isCentreonImageStyle = function(style)
+		{
+			return /^[A-Z][A-Z_]*$/.test(style) && !['DEFAULT', 'GEOMETRIC', 'ICON', 'TAG', 'WEATHER'].includes(style);
+		}
+
+		Graph.prototype.handleCentreonStyleChangeForCells = function(cells, value, size)
 		{
 			cells.forEach((cell) => {
 				var cellStyle = this.getModel().getStyle(cell);
-				this.handleCentreonStyleChange(cell, cellStyle, value)
+				this.handleCentreonStyleChange(cell, cellStyle, value, size)
 			})
 		}
 
-		Graph.prototype.handleCentreonStyleChange = function(cell, cellStyle, value)
+		Graph.prototype.handleCentreonStyleChange = function(cell, cellStyle, value, imageSize)
 		{
 			if(value === 'GEOMETRIC' && !cellStyle.includes('style=GEOMETRIC;'))
 			{
@@ -11659,6 +11665,34 @@ if (typeof mxVertexHandler !== 'undefined')
 			else if(value !== 'GEOMETRIC' && cellStyle.includes('style=GEOMETRIC;'))
 			{
 				this.setCellDimensions(cell, 84, 84);
+			}
+
+			var formerStyle = this.getCellStyle(cell)['style'];
+			var hasOwnShape = formerStyle === 'TAG' || this.isCentreonImageStyle(formerStyle);
+
+			if(hasOwnShape && formerStyle !== value)
+			{
+				var size = value === 'GEOMETRIC' ? 20 : 84;
+				this.setCellDimensions(cell, size, size);
+				this.setCellStyles(mxConstants.STYLE_SHAPE, mxConstants.SHAPE_IMAGE, [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_BOTTOM, [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_LABEL_POSITION, null, [cell]);
+				this.setCellStyles(mxConstants.STYLE_LABEL_BACKGROUNDCOLOR, null, [cell]);
+			}
+
+			if(value === 'TAG' && !cellStyle.includes('style=TAG;'))
+			{
+				this.setCellDimensions(cell, 130, 32);
+				this.setCellStyles(mxConstants.STYLE_SHAPE, 'centreonTag', [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_MIDDLE, [cell]);
+				this.setCellStyles(mxConstants.STYLE_LABEL_BACKGROUNDCOLOR, mxConstants.NONE, [cell]);
+			}
+			else if(this.isCentreonImageStyle(value) && formerStyle !== value)
+			{
+				this.setCellDimensions(cell, imageSize ? imageSize.width : 200, imageSize ? imageSize.height : 40);
+				this.setCellStyles(mxConstants.STYLE_SHAPE, 'centreonImage', [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_LABEL_POSITION, mxConstants.ALIGN_BOTTOM, [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_TOP, [cell]);
 			}
 
 			if(value === 'WEATHER' && !cellStyle.includes('style=WEATHER;'))
@@ -11693,7 +11727,8 @@ if (typeof mxVertexHandler !== 'undefined')
 				newStyle = this.getCellStyle(cell)['style'];
 			}
 
-			var shouldHideFill = newStyle === 'GEOMETRIC' ||
+			// TAG paints fillColor itself, the images have their own colors.
+			var shouldHideFill = ['GEOMETRIC', 'TAG'].includes(newStyle) || this.isCentreonImageStyle(newStyle) ||
 				(newStyle === 'WEATHER'
 					? cell.getAttribute('displayWeatherStatusBackgroundColor') === 'true'
 					: cell.getAttribute('useBackgroundStatusColor') === 'true');
@@ -11737,6 +11772,11 @@ if (typeof mxVertexHandler !== 'undefined')
 			}
 			
 			const isResourceOrContainer = (typeCell === 'RESOURCE' || typeCell === 'CONTAINER');
+			if (isResourceOrContainer && (style === 'TAG' || this.isCentreonImageStyle(style)))
+			{
+				return Math.max(20, value);
+			}
+
 			// [CENTREON] - added logic to limit the size to a minimum of 84h and 84w for all exept basic shapes
 			if (isResourceOrContainer && style && style !== 'GEOMETRIC' && value <= 84)
 			{
@@ -11755,6 +11795,39 @@ if (typeof mxVertexHandler !== 'undefined')
 
 			return value;
 
+		}
+
+		/**
+		 * Default colors of a tag: only shown, never written in the cell.
+		 */
+		var graphGetCellStyle = Graph.prototype.getCellStyle;
+
+		Graph.prototype.getCellStyle = function(cell)
+		{
+			var style = graphGetCellStyle.apply(this, arguments);
+
+			if (style == null || style[mxConstants.STYLE_SHAPE] !== 'centreonTag')
+			{
+				return style;
+			}
+
+			var ownStyle = ';' + this.model.getStyle(cell);
+			style = mxUtils.clone(style);
+
+			if (!ownStyle.includes(';fillColor='))
+			{
+				style[mxConstants.STYLE_FILLCOLOR] = '#1b2f5c';
+			}
+
+			if (!ownStyle.includes(';fontColor='))
+			{
+				var rgb = /^#(..)(..)(..)$/.exec(style[mxConstants.STYLE_FILLCOLOR]);
+				var isLight = rgb != null && parseInt(rgb[1], 16) * 0.299 +
+					parseInt(rgb[2], 16) * 0.587 + parseInt(rgb[3], 16) * 0.114 > 150;
+				style[mxConstants.STYLE_FONTCOLOR] = isLight ? '#000000' : '#ffffff';
+			}
+
+			return style;
 		}
 
 		Graph.prototype.addWeatherIconToResource = function(cell)

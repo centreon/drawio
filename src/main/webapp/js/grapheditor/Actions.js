@@ -835,28 +835,19 @@ Actions.prototype.init = function()
 			return;
 		}
 
-		if(FilteredCells.length === 1)
-		{
-			const FilteredCell = FilteredCells[0];
-			const styles = graph.getCellStyle(FilteredCell);
-			const centreonStyle = styles['style'];
-
-			parent.postMessage(JSON.stringify({
-				mxObject: [{type: 'RESOURCE_AND_CONTAINER'}],
-				mxStyle: centreonStyle || 'ICON',
-				event: 'setCentreonStyle',
-			}), '*');
-
-			return;
-		}
+		// Several elements: their style when they all have the same one.
+		const centreonStyles = FilteredCells.map((cell) => graph.getCellStyle(cell)['style'] || 'ICON');
+		const hasSameStyle = centreonStyles.every((style) => style === centreonStyles[0]);
+		// Some styles only make sense for a host.
+		const hasOnlyHosts = FilteredCells.every((cell) => cell.getAttribute('resourceType') === 'HOST');
 
 		parent.postMessage(JSON.stringify({
-			mxObject: [{type: 'RESOURCE_AND_CONTAINER'}],
-			mxStyle: 'ICON',
+			mxObject: [{type: 'RESOURCE_AND_CONTAINER'}, {hasOnlyHosts}],
+			mxStyle: hasSameStyle ? centreonStyles[0] : 'ICON',
 			event: 'setCentreonStyle',
 		}), '*');
 
-	}, null, null,  Editor.ctrlKey + '+E');
+	});
 	this.addAction('createMapFromContainer', function()
 {
 	var cell = graph.getSelectionCell() || graph.getModel().getRoot();
