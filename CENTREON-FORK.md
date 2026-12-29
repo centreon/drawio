@@ -331,6 +331,16 @@ DiagramPage.prototype.setSaved = function(value) { ... }
   backend database
 - `saved` tracks whether the page has unsaved changes
 
+#### Path of the containers
+
+- `enterContainer` opens the map of a container (double click or `editContent`): its
+  tab when it is already open, else a new one. It keeps in `containerParents` the
+  map it was opened from.
+- `initContainerPath` adds the bar with the back button and the path above the
+  diagram, displayed in a container only (`min` theme).
+- A map opened directly has no path: the editor only knows the maps crossed since it
+  was opened.
+
 #### Last-page deletion guard
 
 If `this.pages.length <= 1`, shows an error dialog with message key
