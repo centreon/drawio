@@ -338,8 +338,9 @@ DiagramPage.prototype.setSaved = function(value) { ... }
   map it was opened from.
 - `initContainerPath` adds the bar with the back button and the path above the
   diagram, displayed in a container only (`min` theme).
-- A map opened directly has no path: the editor only knows the maps crossed since it
-  was opened.
+- `setContainerPath` reads the optional `data.path` of the `load` message: the maps
+  (`viewId`, `label`) from the root to the one being loaded. Without it, the editor
+  only knows the maps crossed since it was opened.
 
 #### Last-page deletion guard
 

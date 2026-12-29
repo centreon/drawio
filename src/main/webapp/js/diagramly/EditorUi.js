@@ -15000,6 +15000,8 @@
 						convertToSketch = data.toSketch;
 						autosave = data.autosave == 1;
 						this.hideDialog();
+						// [CENTREON] The map edited may be in a container.
+						this.setContainerPath((data.data != null) ? data.data.path : null);
 						
 						if (data.modified != null && urlParams['modified'] == null)
 						{

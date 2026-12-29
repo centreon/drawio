@@ -1933,6 +1933,24 @@ EditorUi.prototype.enterContainer = function(cell)
 };
 
 /**
+ * [CENTREON] Sets the maps crossed to reach the map being loaded, which is the last.
+ */
+EditorUi.prototype.setContainerPath = function(path)
+{
+	var parents = {};
+
+	(path || []).forEach(function(level, index)
+	{
+		if (index > 0)
+		{
+			parents[level.viewId] = path[index - 1];
+		}
+	});
+
+	this.containerParents = parents;
+};
+
+/**
  * [CENTREON] Returns the maps crossed to reach the current one, which is the last.
  */
 EditorUi.prototype.getContainerPath = function()
