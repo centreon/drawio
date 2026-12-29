@@ -4,6 +4,256 @@
 EditorUi.windowed = urlParams['windows'] != '0';
 
 /**
+ * [CENTREON] Panel docked on a side of the diagram. Reduced, it is a thin bar with
+ * its name: the panel shows over the diagram on hover, and a click keeps it open.
+ * Has the methods of WrapperWindow that the theme uses.
+ */
+var CentreonDock = function(ui, key, side, width, isOpened, fn)
+{
+	var barWidth = 28;
+	var storageKey = 'centreon-map-editor-' + key + '-reduced';
+	var isEnabled = true;
+	var isHovered = false;
+	var margin = 0;
+	var timer = null;
+
+	try
+	{
+		isOpened = isOpened || localStorage.getItem(storageKey) != 'true';
+	}
+	catch (e)
+	{
+		isOpened = true;
+	}
+
+	CentreonDock.addStyle();
+
+	function create(tag, className, parent)
+	{
+		var elt = document.createElement(tag);
+		elt.className = className;
+		parent.appendChild(elt);
+
+		return elt;
+	};
+
+	function createButton(className, parent)
+	{
+		var button = create('button', className, parent);
+		button.setAttribute('type', 'button');
+
+		return button;
+	};
+
+	var root = document.createElement('div');
+	root.className = 'centreonDock centreonDock-' + side;
+	root.setAttribute('data-dock', key);
+	var bar = createButton('centreonDockBar', root);
+	bar.setAttribute('aria-expanded', 'false');
+	mxUtils.write(create('span', '', bar), mxResources.get(key));
+	var panel = create('div', 'centreonDockPanel', root);
+	panel.style.width = width + 'px';
+	var header = create('div', 'centreonDockHeader', panel);
+	mxUtils.write(create('span', '', header), mxResources.get(key));
+	var toggle = createButton('centreonDockToggle', header);
+	var content = create('div', 'centreonDockContent', panel);
+	var container = ui.createSidebarContainer();
+	container.style.border = 'none';
+	content.appendChild(container);
+	fn(container);
+
+	function layout()
+	{
+		var diagram = ui.diagramContainer;
+
+		// The theme moves the diagram in another element during its startup.
+		if (root.parentNode != diagram.parentNode)
+		{
+			diagram.parentNode.appendChild(root);
+		}
+
+		root.style.top = diagram.style.top;
+		root.style.bottom = diagram.style.bottom;
+		root.style.display = (isEnabled) ? '' : 'none';
+		bar.style.display = (isOpened) ? 'none' : '';
+		panel.style.display = (isOpened || isHovered) ? '' : 'none';
+		root.classList.toggle('centreonDock-over', !isOpened && isHovered);
+
+		var label = mxResources.get((isOpened) ? 'collapse' : 'expand');
+		toggle.setAttribute('title', label);
+		toggle.setAttribute('aria-label', label);
+		// Points to the side when it reduces the panel.
+		toggle.innerHTML = (isOpened == (side == 'left')) ? '&#8249;' : '&#8250;';
+
+		var newMargin = (!isEnabled) ? 0 : (isOpened) ? width : barWidth;
+
+		// Refreshing the editor resets the position of the diagram.
+		if (diagram.style[side] != newMargin + 'px')
+		{
+			diagram.style[side] = newMargin + 'px';
+
+			// The drawing does not move under the eyes of the user.
+			if (side == 'left')
+			{
+				diagram.scrollLeft += newMargin - margin;
+			}
+
+			margin = newMargin;
+			ui.editor.graph.sizeDidChange();
+		}
+	};
+
+	function setHovered(value)
+	{
+		window.clearTimeout(timer);
+
+		if (isHovered != value)
+		{
+			isHovered = value;
+			layout();
+		}
+	};
+
+	function setOpened(value)
+	{
+		isOpened = value;
+		isHovered = false;
+
+		try
+		{
+			localStorage.setItem(storageKey, String(!value));
+		}
+		catch (e)
+		{
+			// The choice is only kept for this page.
+		}
+
+		layout();
+	};
+
+	// A value is being typed, or a dialog opened from the panel is displayed.
+	function isUsed()
+	{
+		var active = document.activeElement;
+
+		return ui.dialog != null || (panel.contains(active) &&
+			(active.nodeName == 'SELECT' || active.nodeName == 'TEXTAREA' ||
+			(active.nodeName == 'INPUT' && active.type != 'checkbox' && active.type != 'radio')));
+	};
+
+	function hideLater()
+	{
+		window.clearTimeout(timer);
+		timer = window.setTimeout(function()
+		{
+			if (!isUsed())
+			{
+				setHovered(false);
+			}
+		}, 300);
+	};
+
+	function onPointerDown(evt)
+	{
+		if (isHovered && ui.dialog == null && !root.contains(evt.target) &&
+			ui.diagramContainer.contains(evt.target))
+		{
+			setHovered(false);
+		}
+	};
+
+	mxEvent.addListener(root, 'mouseenter', function()
+	{
+		window.clearTimeout(timer);
+
+		if (!isOpened && !isHovered)
+		{
+			timer = window.setTimeout(function()
+			{
+				setHovered(true);
+			}, 150);
+		}
+	});
+	mxEvent.addListener(root, 'mouseleave', hideLater);
+	mxEvent.addListener(document, 'pointerdown', onPointerDown);
+	mxEvent.addListener(bar, 'click', function()
+	{
+		setOpened(true);
+		toggle.focus();
+	});
+	mxEvent.addListener(toggle, 'click', function()
+	{
+		setOpened(!isOpened);
+	});
+
+	this.window =
+	{
+		// Position of the previews of the shapes
+		div: root,
+		fit: layout,
+		isVisible: function() { return isEnabled && isOpened; },
+		setEnabled: function(value)
+		{
+			isEnabled = value;
+			isHovered = false;
+			layout();
+		},
+		setVisible: setOpened
+	};
+
+	this.destroy = function()
+	{
+		window.clearTimeout(timer);
+		mxEvent.removeListener(document, 'pointerdown', onPointerDown);
+		isEnabled = false;
+		layout();
+		root.parentNode.removeChild(root);
+	};
+
+	layout();
+};
+
+CentreonDock.addStyle = function()
+{
+	if (CentreonDock.styleElt != null)
+	{
+		return;
+	}
+
+	var isDark = Editor.isDarkMode();
+	var background = (isDark) ? Editor.darkColor : '#fff';
+	var border = '1px solid ' + ((isDark) ? '#505759' : '#dadce0');
+	var color = (isDark) ? '#ccc' : '#505759';
+	var hover = (isDark) ? '#3a3f41' : '#f0f2f5';
+
+	CentreonDock.styleElt = document.createElement('style');
+	CentreonDock.styleElt.innerHTML =
+		'.centreonDock { position: absolute; z-index: 2; color: ' + color + '; }' +
+		'.centreonDock-left { left: 0; }' +
+		'.centreonDock-right { right: 0; }' +
+		'.centreonDockPanel, .centreonDockBar { position: absolute; top: 0; bottom: 0; height: 100%;' +
+			' box-sizing: border-box; background: ' + background + '; }' +
+		'.centreonDock-left > * { left: 0; border: none; border-right: ' + border + '; }' +
+		'.centreonDock-right > * { right: 0; border: none; border-left: ' + border + '; }' +
+		'.centreonDock-over .centreonDockPanel { box-shadow: 0 0 12px rgba(0, 0, 0, 0.25); }' +
+		'.centreonDockBar { width: 28px; padding: 12px 0; cursor: pointer; display: flex;' +
+			' justify-content: center; align-items: flex-start; color: inherit; }' +
+		'.centreonDockBar:hover, .centreonDockToggle:hover { background: ' + hover + '; }' +
+		'.centreonDockBar span { writing-mode: vertical-rl; font: 500 13px Roboto, Helvetica, Arial, sans-serif; }' +
+		'.centreonDock-left .centreonDockBar span { transform: rotate(180deg); }' +
+		'.centreonDockHeader { position: absolute; top: 0; left: 0; right: 0; height: 36px; padding: 0 6px 0 12px;' +
+			' box-sizing: border-box; display: flex; align-items: center; justify-content: space-between;' +
+			' border-bottom: ' + border + '; font: 500 13px Roboto, Helvetica, Arial, sans-serif; }' +
+		'.centreonDock-right .centreonDockHeader { flex-direction: row-reverse;' +
+			' justify-content: flex-end; padding: 0 12px 0 6px; }' +
+		'.centreonDockToggle { width: 24px; height: 24px; padding: 0 0 3px; border: none; border-radius: 4px;' +
+			' background: none; color: inherit; font-size: 20px; line-height: 20px; cursor: pointer; }' +
+		'.centreonDockContent { position: absolute; top: 36px; bottom: 0; left: 0; right: 0; overflow: hidden; }' +
+		'.centreonDockContent > .geSidebarContainer { width: 100%; height: 100%; }';
+	document.getElementsByTagName('head')[0].appendChild(CentreonDock.styleElt);
+};
+
+/**
  * Code for the minimal UI theme.
  */
 EditorUi.initMinimalTheme = function()
@@ -38,23 +288,12 @@ EditorUi.initMinimalTheme = function()
 			
 			if (ui.formatWindow == null)
 			{
-				var x = Math.max(10, ui.diagramContainer.clientWidth - 248);
-				var y = 60;
-				var h = Math.min(566,graph.container.clientHeight - 10);
-				
-				ui.formatWindow = new WrapperWindow(ui, mxResources.get('format'), x, y, 240, h,
+				ui.formatWindow = new CentreonDock(ui, 'format', 'right', 240, iw < 1000,
 					function(container)
 				{
 					var format = ui.createFormat(container);
 					format.init();
 				});
-
-				ui.formatWindow.window.addListener(mxEvent.SHOW, mxUtils.bind(this, function()
-				{
-					ui.formatWindow.window.fit();
-				}));
-				
-				ui.formatWindow.window.minimumSize = new mxRectangle(0, 0, 240, 80);
 			}
 			else
 			{
@@ -194,22 +433,11 @@ EditorUi.initMinimalTheme = function()
 	
 			if (ui.sidebarWindow == null)
 			{
-				var w = Math.min(graph.container.clientWidth - 10, 218);
-				var h = Math.min(graph.container.clientHeight - 40, 650);
-				
-				ui.sidebarWindow = new WrapperWindow(ui, mxResources.get('shapes'),
-					10, 56, w - 6, h - 6, function(container)
+				ui.sidebarWindow = new CentreonDock(ui, 'shapes', 'left', 212, iw < 1000,
+					function(container)
 				{
 					createSidebar(ui, container);
 				});
-				
-				ui.sidebarWindow.window.addListener(mxEvent.SHOW, mxUtils.bind(this, function()
-				{
-					ui.sidebarWindow.window.fit();
-				}));
-	
-				ui.sidebarWindow.window.minimumSize = new mxRectangle(0, 0, 90, 90);
-				ui.sidebarWindow.window.setVisible(true);
 
 				if (isLocalStorage)
 				{
@@ -398,34 +626,45 @@ EditorUi.initMinimalTheme = function()
 	{
 		editorUiSetGraphEnabled.apply(this, arguments);
 		
-		if (!enabled)
+		if (this.sidebarWindow != null)
 		{
-			if (this.sidebarWindow != null)
-            {
-            	this.sidebarWindow.window.setVisible(false);
-            }
-
-            if (this.formatWindow != null)
-            {
-            	this.formatWindow.window.setVisible(false);
-            }
+			this.sidebarWindow.window.setEnabled(enabled);
 		}
-		else
-		{
-			var iw = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
 
-			if (iw >= 1000 && this.sidebarWindow != null)
-            {
-                this.sidebarWindow.window.setVisible(true);
-            }
-            
-            if (this.formatWindow != null && iw >= 1000)
-            {
-            	this.formatWindow.window.setVisible(true);
-            }
+		if (this.formatWindow != null)
+		{
+			this.formatWindow.window.setEnabled(enabled);
 		}
 	};
 	
+	// The docked panels are not windows to hide when a file is closed: they come
+	// back as the user left them.
+	var editorUiGetWindows = EditorUi.prototype.getWindows;
+	EditorUi.prototype.getWindows = function()
+	{
+		return editorUiGetWindows.apply(this, arguments).filter(function(wnd)
+		{
+			return !(wnd instanceof CentreonDock);
+		});
+	};
+
+	// Keeps the room of the docked panels
+	var editorUiRefresh = EditorUi.prototype.refresh;
+	EditorUi.prototype.refresh = function()
+	{
+		editorUiRefresh.apply(this, arguments);
+
+		if (this.sidebarWindow != null)
+		{
+			this.sidebarWindow.window.fit();
+		}
+
+		if (this.formatWindow != null)
+		{
+			this.formatWindow.window.fit();
+		}
+	};
+
     // Disables centering of graph after iframe resize
 	EditorUi.prototype.chromelessWindowResize = function() {};
 	
@@ -590,7 +829,6 @@ EditorUi.initMinimalTheme = function()
 		if (EditorUi.windowed && iw >= 1000)
 		{
 			toggleFormat(this, true);
-			this.formatWindow.window.setVisible(true);
 		}
         
 		// Needed for creating elements in Format panel
@@ -978,6 +1216,16 @@ EditorUi.initMinimalTheme = function()
         wrapper.appendChild(ui.diagramContainer);
         previousParent.appendChild(wrapper);
         ui.updateTabContainer();
+
+		if (ui.sidebarWindow != null)
+		{
+			ui.sidebarWindow.window.fit();
+		}
+
+		if (ui.formatWindow != null)
+		{
+			ui.formatWindow.window.fit();
+		}
 
 		if (!EditorUi.windowed && iw >= 1000)
 		{

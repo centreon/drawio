@@ -423,6 +423,16 @@ the label text itself.
 
 ---
 
+### `src/main/webapp/js/diagramly/Minimal.js`
+
+- `CentreonDock`: the Shapes and Format panels are docked on the left and on the
+  right of the diagram instead of floating over it. An open panel reduces the
+  drawing area; a reduced one is a thin bar with its name, and shows over the
+  diagram on hover. The choice is kept in `localStorage`
+  (`centreon-map-editor-<shapes|format>-reduced`).
+- `ui.sidebarWindow` and `ui.formatWindow` are `CentreonDock` objects in this theme.
+  `getWindows` leaves them out, so that closing a file does not reduce them.
+
 ## Key Design Patterns
 
 ### postMessage IPC
