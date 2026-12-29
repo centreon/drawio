@@ -9758,6 +9758,17 @@
 		var graphDblClick= graph.dblClick;
 		graph.dblClick = function(evt, cell)
 		{
+			// A container opens its map. A link keeps the edition of its label.
+			if (cell != null && this.isCellEditable(cell) && ui.menus.hasCentreonData(cell) &&
+				['RESOURCE', 'WIDGET', 'MEDIA'].includes(cell.getAttribute('type')))
+			{
+				this.setSelectionCell(cell);
+				ui.actions.get('editData').funct();
+				mxEvent.consume(evt);
+
+				return;
+			}
+
 			if(cell !== null && cell.getAttribute('type') === 'CONTAINER') {
 
 				if (cell.getAttribute('viewId') && cell.getAttribute('label') ) {					

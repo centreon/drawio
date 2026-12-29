@@ -1461,6 +1461,44 @@ Menus.prototype.addMenuItems = function(menu, keys, parent, trigger, sprites)
 };
 
 /**
+ * [CENTREON] Returns true if "Edit data" can open the given cell.
+ */
+Menus.prototype.hasCentreonData = function(cell)
+{
+	const type = cell.getAttribute('type');
+
+	return ['LINK', 'MEDIA', 'RESOURCE', 'WIDGET', 'CONTAINER'].includes(type) &&
+		!(type === 'WIDGET' && cell.getAttribute('widgetType') === 'LINK_LEGEND') &&
+		!(type === 'LINK' && cell.getAttribute('linkType') === 'SIMPLE');
+};
+
+/**
+ * [CENTREON] Adds the main action of the selection, highlighted at the top of the menu.
+ */
+Menus.prototype.addPopupMenuMainItem = function(menu, cell, evt)
+{
+	if (this.editorUi.editor.graph.isSelectionEmpty() || !this.hasCentreonData(cell))
+	{
+		return;
+	}
+
+	const styleableCells = this.editorUi.editor.graph.getSelectionCells().filter((selectedCell) =>
+		['RESOURCE', 'CONTAINER'].includes(selectedCell.getAttribute('type')));
+
+	// "Edit data" also changes the style, but of one element only.
+	const item = (styleableCells.length > 1)
+		? this.addMenuItem(menu, 'editCentreonStyle', null, evt, null,
+			`${mxResources.get('editCentreonStyle')} (${styleableCells.length})`)
+		: this.addMenuItem(menu, 'editData', null, evt);
+
+	if (item != null)
+	{
+		item.setAttribute('data-main-action', 'true');
+		menu.addSeparator();
+	}
+};
+
+/**
  * Creates the keyboard event handler for the current graph and history.
  * Changed By Centreon : add Centreon Manipulation to shapes Menu
  */
@@ -1468,6 +1506,7 @@ Menus.prototype.createPopupMenu = function(menu, cell, evt)
 {
 	menu.smartSeparators = true;
 	
+	this.addPopupMenuMainItem(menu, cell, evt);
 	// this.addPopupMenuHistoryItems(menu, cell, evt);
 	this.addPopupMenuEditItems(menu, cell, evt);
 
@@ -1486,30 +1525,7 @@ Menus.prototype.createPopupMenu = function(menu, cell, evt)
 	// this.addPopupMenuSelectionItems(menu, cell, evt);
 
 	if (!this.editorUi.editor.graph.isSelectionEmpty()) {
-		let showContextualMenu = true;
-
-		const contextualMenuCellType = ['LINK','MEDIA', 'RESOURCE', 'WIDGET','CONTAINER'];
-		const contextualMenuResourceAndContainerType = ['RESOURCE', 'CONTAINER'];
 		const typeCell = cell.getAttribute('type');
-
-		if (typeCell === 'WIDGET' && cell.getAttribute('widgetType') === 'LINK_LEGEND') {
-			showContextualMenu = false;
-		}
-		if (typeCell === 'LINK' && cell.getAttribute('linkType') === 'SIMPLE') {
-			showContextualMenu = false;
-		}
-
-
-		const styleableCells = this.editorUi.editor.graph.getSelectionCells().filter((selectedCell) =>
-			contextualMenuResourceAndContainerType.includes(selectedCell.getAttribute('type')));
-
-		// "Edit data" also changes the style, but of one element only.
-		if (showContextualMenu && styleableCells.length > 1) {
-			this.addMenuItem(menu, 'editCentreonStyle', null, evt, null,
-				`${mxResources.get('editCentreonStyle')} (${styleableCells.length})`);
-		} else if (showContextualMenu && contextualMenuCellType.includes(typeCell)) {
-			this.addMenuItems(menu, ['editData'], null, evt);
-		}
 
 		if (cell.getAttribute('viewId') && cell.getAttribute('label') && typeCell === 'CONTAINER') {
 			this.addMenuItems(menu, ['createMapFromContainer'], null, evt);

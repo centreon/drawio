@@ -794,6 +794,15 @@ html tr.mxPopupMenuItemHover {
 	background-color: #eeeeee;
 	color: black;
 }
+/* [CENTREON] Main action of the selection, at the top of the menu */
+html table.mxPopupMenu tr[data-main-action] td {
+	font-weight: 600;
+	padding-top: 8px;
+	padding-bottom: 8px;
+}
+html table.mxPopupMenu tr[data-main-action]:not(.mxPopupMenuItemHover) {
+	background-color: rgba(41, 182, 242, 0.12);
+}
 table.mxPopupMenu hr {
 	color:#cccccc;
 	background-color:#cccccc;
