@@ -316,8 +316,8 @@ An end which is not attached to an element of the map has a red ring, and the
 link is dashed: the backend cannot keep it. The exported images have no mark. An end attached to a text, a group or
 another link is loose too, although draw.io allows it.
 
-A link drawn by dragging from an element becomes a simple link (`insertEdge`):
-without a type, the backend would ignore it.
+A link created from an element (Alt+Shift+Arrow, or a shape dropped on its direction
+arrow) becomes a simple link (`insertEdge`): without a type, the backend would ignore it.
 
 ### `src/main/webapp/js/diagramly/Pages.js` (~160 lines)
 

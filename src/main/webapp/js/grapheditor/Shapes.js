@@ -3208,6 +3208,14 @@
 	 * The backend only keeps the ends attached to an element of the map: neither to a text,
 	 * a group or another link, although draw.io allows it.
 	 */
+	var isMapElement = function(cell)
+	{
+		var type = (cell != null && cell.value != null && typeof cell.value === 'object') ?
+			cell.getAttribute('type') : null;
+
+		return !!type && type !== 'LINK';
+	};
+
 	CentreonLinkShape.prototype.getLooseEnds = function(pts)
 	{
 		var graph = this.state.view.graph;
@@ -3221,11 +3229,7 @@
 
 		return [pts[0], pts[pts.length - 1]].filter(function(pt, index)
 		{
-			var terminal = graph.getModel().getTerminal(cell, index == 0);
-			var type = (terminal != null && terminal.value != null && typeof terminal.value === 'object') ?
-				terminal.getAttribute('type') : null;
-
-			return !type || type === 'LINK';
+			return !isMapElement(graph.getModel().getTerminal(cell, index == 0));
 		});
 	};
 
@@ -3481,19 +3485,19 @@
 			(shape instanceof CentreonLinkShape && shape.isInvalid());
 	};
 
-	// A link drawn from an element has no type: the backend would ignore it.
+	// A link created from an element has no type: the backend would ignore it.
 	var graphInsertEdge = Graph.prototype.insertEdge;
 
 	Graph.prototype.insertEdge = function(parent, id, value, source, target, style)
 	{
-		if (value == null || value === '')
+		if ((value == null || value === '') && (isMapElement(source) || isMapElement(target)))
 		{
 			value = mxUtils.createXmlDocument().createElement('object');
 			value.setAttribute('label', '');
 			value.setAttribute('linkType', 'SIMPLE');
 			value.setAttribute('modelId', '');
 			value.setAttribute('type', 'LINK');
-			style = 'endArrow=classic;html=1;rounded=0;strokeWidth=4;opacity=100;';
+			style = 'endArrow=classic;html=1;rounded=0;strokeWidth=4;opacity=100;dashed=0;';
 		}
 
 		return graphInsertEdge.call(this, parent, id, value, source, target, style);
