@@ -3126,6 +3126,281 @@
 	
 	// Registers the link shape
 	mxCellRenderer.registerShape('flexArrow', FlexArrowShape);
+
+	/**
+	 * [CENTREON] Links of the map, drawn as the viewer does. The shape is chosen from the
+	 * type of the cell and not from its style, so that the existing maps need no change.
+	 */
+	function CentreonLinkShape()
+	{
+		mxPolyline.call(this);
+	};
+
+	mxUtils.extend(CentreonLinkShape, mxPolyline);
+
+	CentreonLinkShape.prototype.curveSteps = 24;
+
+	CentreonLinkShape.prototype.arrowGap = 5;
+
+	CentreonLinkShape.isCentreonLink = function(cell)
+	{
+		return cell != null && cell.edge == true && cell.value != null &&
+			typeof cell.value === 'object' && cell.getAttribute('type') === 'LINK';
+	};
+
+	CentreonLinkShape.prototype.paintEdgeShape = function(c, pts)
+	{
+		if (pts == null || pts.length < 2)
+		{
+			return;
+		}
+
+		var isOutline = this.outline || this.state.shape != this;
+		var isMetric = this.state.cell.getAttribute('linkType') === 'METRIC';
+		var line = (mxUtils.getValue(this.style, mxConstants.STYLE_CURVED, null) == '1') ?
+			this.getCurve(pts) : pts;
+		var previousPointerEvents = c.pointerEventsValue;
+
+		c.pointerEventsValue = 'stroke';
+		c.setLineCap('round');
+		c.setLineJoin('round');
+
+		if (isOutline)
+		{
+			this.paintLine(c, line);
+		}
+		else
+		{
+			var color = this.getColor();
+			c.setStrokeColor(color);
+			c.setFillColor(color);
+
+			if (isMetric)
+			{
+				this.paintMetricLines(c, line);
+			}
+			else
+			{
+				this.paintLine(c, line);
+				this.paintPorts(c, line);
+			}
+		}
+
+		c.pointerEventsValue = previousPointerEvents;
+	};
+
+	// The colors of the status and of the metrics are only known by the viewer.
+	CentreonLinkShape.prototype.getColor = function()
+	{
+		// The style of the state also holds the default color of the editor.
+		var color = /(?:^|;)strokeColor=(?!default|none)([^;]+)/.exec(this.state.cell.style);
+
+		if (color != null && this.state.cell.getAttribute('linkType') === 'SIMPLE')
+		{
+			return color[1];
+		}
+
+		return (typeof Editor !== 'undefined' && Editor.isDarkMode()) ? '#8f98ae' : '#8a93a8';
+	};
+
+	CentreonLinkShape.prototype.paintLine = function(c, pts)
+	{
+		c.begin();
+		c.moveTo(pts[0].x, pts[0].y);
+
+		for (var i = 1; i < pts.length; i++)
+		{
+			c.lineTo(pts[i].x, pts[i].y);
+		}
+
+		c.stroke();
+	};
+
+	CentreonLinkShape.prototype.paintPorts = function(c, pts)
+	{
+		var radius = this.strokewidth * 0.5 + 2.5;
+
+		[pts[0], pts[pts.length - 1]].forEach(function(pt)
+		{
+			c.ellipse(pt.x - radius, pt.y - radius, 2 * radius, 2 * radius);
+			c.fill();
+		});
+	};
+
+	// Two metrics: a line for each direction, which meet in the middle.
+	CentreonLinkShape.prototype.paintMetricLines = function(c, pts)
+	{
+		var isDouble = !!this.state.cell.getAttribute('metricName2');
+		var width = this.strokewidth * 1.5;
+		var length = this.getLength(pts);
+		var end = Math.max(0, (isDouble) ? length / 2 - this.arrowGap : length - 1);
+		var lines = (isDouble) ? [pts, pts.slice().reverse()] : [pts];
+
+		for (var i = 0; i < lines.length; i++)
+		{
+			this.paintMetricLine(c, lines[i], end, width);
+		}
+	};
+
+	CentreonLinkShape.prototype.paintMetricLine = function(c, pts, end, width)
+	{
+		var isOpen = mxUtils.getValue(this.style, mxConstants.STYLE_ENDARROW, null) == mxConstants.ARROW_OPEN;
+		// A slim arrow has an angle of 60 degrees.
+		var ratio = (isOpen) ? 1 : 1.732;
+		var half = Math.min(Math.max(width * 1.75, 5), end * 0.7 / ratio);
+		var size = half * ratio;
+		var tip = this.getPosition(pts, end);
+		var base = this.getPosition(pts, end - size);
+		var stop = (isOpen) ? this.getPosition(pts, end - width * 0.5) : base;
+		var distance = Math.sqrt(Math.pow(tip.x - base.x, 2) + Math.pow(tip.y - base.y, 2)) || 1;
+		var nx = (tip.x - base.x) / distance;
+		var ny = (tip.y - base.y) / distance;
+		var x = tip.x - nx * size;
+		var y = tip.y - ny * size;
+
+		c.setStrokeWidth(width);
+		this.paintLine(c, pts.slice(0, stop.index).concat([stop]));
+
+		c.setDashed(false);
+		c.setStrokeWidth((isOpen) ? width * 0.8 : 2);
+		c.begin();
+		c.moveTo(x - ny * half, y + nx * half);
+		c.lineTo(tip.x, tip.y);
+		c.lineTo(x + ny * half, y - nx * half);
+
+		if (isOpen)
+		{
+			c.stroke();
+		}
+		else
+		{
+			c.close();
+			c.fillAndStroke();
+		}
+
+		c.setDashed(this.isDashed);
+	};
+
+	CentreonLinkShape.prototype.getLength = function(pts)
+	{
+		var length = 0;
+
+		for (var i = 1; i < pts.length; i++)
+		{
+			length += Math.sqrt(Math.pow(pts[i].x - pts[i - 1].x, 2) + Math.pow(pts[i].y - pts[i - 1].y, 2));
+		}
+
+		return length;
+	};
+
+	// Point of the line at this distance, and index of the point which follows it.
+	CentreonLinkShape.prototype.getPosition = function(pts, distance)
+	{
+		var left = Math.max(0, distance);
+
+		for (var i = 1; i < pts.length; i++)
+		{
+			var length = this.getLength([pts[i - 1], pts[i]]);
+
+			if (left <= length || i == pts.length - 1)
+			{
+				var ratio = (length > 0) ? Math.min(1, left / length) : 0;
+
+				return {
+					index: i,
+					x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * ratio,
+					y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * ratio
+				};
+			}
+
+			left -= length;
+		}
+	};
+
+	/**
+	 * Without bend points, the curve leaves and reaches each element straight on. The bend
+	 * points attract the curve, which goes through the middle of two of them.
+	 */
+	CentreonLinkShape.prototype.getCurve = function(pts)
+	{
+		var last = pts.length - 1;
+		var curve = [pts[0]];
+
+		if (last == 1)
+		{
+			var reach = this.getLength(pts) * 0.45;
+			var start = this.getSide(pts[0], pts[1], true);
+			var end = this.getSide(pts[1], pts[0], false);
+
+			return this.addCurve(curve, [pts[0],
+				{x: pts[0].x + start.x * reach, y: pts[0].y + start.y * reach},
+				{x: pts[1].x + end.x * reach, y: pts[1].y + end.y * reach},
+				pts[1]]);
+		}
+
+		for (var i = 1; i < last; i++)
+		{
+			var from = curve[curve.length - 1];
+			var to = (i == last - 1) ? pts[last] :
+				{x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2};
+			this.addCurve(curve, [from, pts[i], to]);
+		}
+
+		return curve;
+	};
+
+	// Adds the points of a Bezier curve, of any degree.
+	CentreonLinkShape.prototype.addCurve = function(curve, controls)
+	{
+		for (var step = 1; step <= this.curveSteps; step++)
+		{
+			var t = step / this.curveSteps;
+			var points = controls;
+
+			while (points.length > 1)
+			{
+				points = points.slice(1).map(function(pt, index)
+				{
+					return {
+						x: points[index].x + (pt.x - points[index].x) * t,
+						y: points[index].y + (pt.y - points[index].y) * t
+					};
+				});
+			}
+
+			curve.push(points[0]);
+		}
+
+		return curve;
+	};
+
+	// Side of the element which holds the point, or else the main direction of the link.
+	CentreonLinkShape.prototype.getSide = function(pt, other, isSource)
+	{
+		var terminal = this.state.getVisibleTerminalState(isSource);
+		var x = other.x - pt.x;
+		var y = other.y - pt.y;
+
+		if (terminal != null)
+		{
+			x = (pt.x - terminal.getCenterX() / this.scale) / (terminal.width || 1);
+			y = (pt.y - terminal.getCenterY() / this.scale) / (terminal.height || 1);
+		}
+
+		return (Math.abs(x) >= Math.abs(y)) ? {x: (x < 0) ? -1 : 1, y: 0} : {x: 0, y: (y < 0) ? -1 : 1};
+	};
+
+	mxCellRenderer.registerShape('centreonLink', CentreonLinkShape);
+
+	var mxCellRendererGetShapeConstructor = mxCellRenderer.prototype.getShapeConstructor;
+
+	mxCellRenderer.prototype.getShapeConstructor = function(state)
+	{
+		return (CentreonLinkShape.isCentreonLink(state.cell)) ? CentreonLinkShape :
+			mxCellRendererGetShapeConstructor.apply(this, arguments);
+	};
+
+	Graph.prototype.isCentreonLink = CentreonLinkShape.isCentreonLink;
 	
 	// Manual Input shape
 	function ManualInputShape()

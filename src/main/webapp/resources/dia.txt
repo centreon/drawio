@@ -1306,3 +1306,5 @@ proceedMessage=You have unsaved changes.
 If you proceed, all changes will be lost.
 saveToSeeContainer=To be able to see the content of the container, save it.
 canNotDeleteContainer=You are not allowed to close the last tab.
+slimArrow=Slim
+openArrow=Open

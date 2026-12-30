@@ -4629,6 +4629,102 @@ StyleFormatPanel.prototype.getCustomColors = function()
 };
 
 /**
+ * [CENTREON] The only two settings of the links: their shape and, for the traffic, the tip
+ * of their arrows.
+ */
+StyleFormatPanel.prototype.addCentreonLinkStyle = function(links)
+{
+	var graph = this.editorUi.editor.graph;
+	var panel = document.createElement('div');
+	panel.className = 'centreonLinkStyle';
+	panel.style.cssText = 'padding:4px 16px 4px 0;font-weight:normal;';
+
+	var addChoice = function(label, key, cells, choices)
+	{
+		var row = document.createElement('div');
+		row.style.cssText = 'display:flex;align-items:center;padding:4px 0;';
+		var title = document.createElement('span');
+		title.style.cssText = 'flex:0 0 44px;';
+		mxUtils.write(title, label);
+		row.appendChild(title);
+
+		var buttons = choices.map(function(choice)
+		{
+			var button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'geBtn';
+			button.style.cssText = 'flex:1 1 0;min-width:0;height:28px;margin:0 0 0 4px;padding:0 2px;' +
+				'display:flex;align-items:center;justify-content:center;gap:3px;font-size:11px;';
+			button.innerHTML = '<svg width="16" height="12" style="flex:none" viewBox="0 0 20 14" fill="none" stroke="currentColor" ' +
+				'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + choice.icon + '</svg>';
+			mxUtils.write(button, choice.label);
+
+			mxEvent.addListener(button, 'click', function()
+			{
+				graph.setCellStyles(key, choice.value, cells);
+			});
+
+			row.appendChild(button);
+
+			return button;
+		});
+
+		panel.appendChild(row);
+
+		return function()
+		{
+			choices.forEach(function(choice, index)
+			{
+				var isSelected = cells.every(function(cell)
+				{
+					return choice.isSelected(graph.getCellStyle(cell)[key]);
+				});
+
+				buttons[index].setAttribute('aria-pressed', String(isSelected));
+				buttons[index].style.boxShadow = (isSelected) ? 'inset 0 0 0 2px #2e68aa' : 'none';
+			});
+		};
+	};
+
+	var updates = [addChoice(mxResources.get('shape'), mxConstants.STYLE_CURVED, links, [
+		{label: mxResources.get('modern'), value: null, icon: '<path d="M2 12L18 2"/>',
+			isSelected: function(value) { return value != '1'; }},
+		{label: mxResources.get('curved'), value: '1', icon: '<path d="M2 12C11 12 9 2 18 2"/>',
+			isSelected: function(value) { return value == '1'; }}
+	])];
+	var metricLinks = links.filter(function(cell)
+	{
+		return cell.getAttribute('linkType') === 'METRIC';
+	});
+
+	if (metricLinks.length > 0)
+	{
+		updates.push(addChoice(mxResources.get('arrow'), mxConstants.STYLE_ENDARROW, metricLinks, [
+			{label: mxResources.get('slimArrow'), value: mxConstants.ARROW_CLASSIC,
+				icon: '<path d="M2 7H9"/><path fill="currentColor" d="M9 2.5L17 7L9 11.5Z"/>',
+				isSelected: function(value) { return value != mxConstants.ARROW_OPEN; }},
+			{label: mxResources.get('openArrow'), value: mxConstants.ARROW_OPEN,
+				icon: '<path d="M2 7H17M12 2L17 7L12 12"/>',
+				isSelected: function(value) { return value == mxConstants.ARROW_OPEN; }}
+		]));
+	}
+
+	var update = function()
+	{
+		updates.forEach(function(updateChoice)
+		{
+			updateChoice();
+		});
+	};
+
+	graph.getModel().addListener(mxEvent.CHANGE, update);
+	this.listeners.push({destroy: function() { graph.getModel().removeListener(update); }});
+	update();
+
+	return panel;
+};
+
+/**
  * Adds the label menu items to the given menu and parent.
  */
 StyleFormatPanel.prototype.addStroke = function(container)
@@ -5070,6 +5166,11 @@ StyleFormatPanel.prototype.addStroke = function(container)
 	}
 
 	container.appendChild(stylePanel);
+
+	if (ss.cells.length > 0 && ss.cells.every(graph.isCentreonLink))
+	{
+		container.appendChild(this.addCentreonLinkStyle(ss.cells));
+	}
 
 	var arrowPanel = stylePanel.cloneNode(false);
 	arrowPanel.style.padding = '5px 4px 6px 0px';
