@@ -3228,9 +3228,17 @@
 	};
 
 	// Two metrics: a line for each direction, which meet in the middle.
+	CentreonLinkShape.prototype.hasTwoMetrics = function()
+	{
+		return !!this.state.cell.getAttribute('metricName2');
+	};
+
 	CentreonLinkShape.prototype.paintMetricLines = function(c, pts)
 	{
-		var isDouble = !!this.state.cell.getAttribute('metricName2');
+		var isDouble = this.hasTwoMetrics();
+
+		this.isDouble = isDouble;
+
 		var width = this.strokewidth * 1.5;
 		var length = this.getLength(pts);
 		var end = Math.max(0, (isDouble) ? length / 2 - this.arrowGap : length - 1);
@@ -3398,6 +3406,20 @@
 	{
 		return (CentreonLinkShape.isCentreonLink(state.cell)) ? CentreonLinkShape :
 			mxCellRendererGetShapeConstructor.apply(this, arguments);
+	};
+
+	// The second metric is added or removed without any change of style or position.
+	CentreonLinkShape.prototype.isInvalid = function()
+	{
+		return this.isDouble != null && this.isDouble !== this.hasTwoMetrics();
+	};
+
+	var mxCellRendererIsShapeInvalid = mxCellRenderer.prototype.isShapeInvalid;
+
+	mxCellRenderer.prototype.isShapeInvalid = function(state, shape)
+	{
+		return mxCellRendererIsShapeInvalid.apply(this, arguments) ||
+			(shape instanceof CentreonLinkShape && shape.isInvalid());
 	};
 
 	Graph.prototype.isCentreonLink = CentreonLinkShape.isCentreonLink;

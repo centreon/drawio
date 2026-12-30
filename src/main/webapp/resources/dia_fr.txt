@@ -1306,5 +1306,5 @@ proceedMessage=Vous avez des changements non enregistrés.
 Si vous continuez, toutes les modifications seront perdues.
 saveToSeeContainer=Pour pouvoir voir le contenu du conteneur, sauvegardez-le.
 canNotDeleteContainer=Vous ne pouvez pas fermer le dernier onglet.
-slimArrow=Fine
-openArrow=Ouverte
+slimTip=Fine
+openTip=Ouverte

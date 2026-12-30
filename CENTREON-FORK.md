@@ -299,8 +299,8 @@ controls via the `TextFormatPanel-addFont-stylePanel-ContentEditing` CSS class
 
 When only links are selected, the Style panel offers their shape (Modern or
 Curved, `curved=1`) and, for the traffic links, the tip of their arrows (Slim or
-Open, `endArrow=classic|open`). These are the only two settings which the
-backend keeps, so nothing else is offered.
+Open, `endArrow=classic|open`). These are the only settings of the shape
+which the backend keeps. The fill has no effect on a link: it is not offered.
 
 ### `src/main/webapp/js/grapheditor/Shapes.js`
 

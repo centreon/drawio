@@ -4234,7 +4234,7 @@ StyleFormatPanel.prototype.init = function()
 			this.container.appendChild(this.addSvgStyles(this.createPanel('StyleFormatPanel-addSvgStyles')));
 		}
 
-		if (ss.fill && !hideCentreonResourceFill && !hasCentreonWidget )
+		if (ss.fill && !hideCentreonResourceFill && !hasCentreonWidget && !cells.every(graph.isCentreonLink))
 		{
 			this.container.appendChild(this.addFill(this.createPanel('StyleFormatPanel-addFill')));
 		}
@@ -4700,10 +4700,10 @@ StyleFormatPanel.prototype.addCentreonLinkStyle = function(links)
 	if (metricLinks.length > 0)
 	{
 		updates.push(addChoice(mxResources.get('arrow'), mxConstants.STYLE_ENDARROW, metricLinks, [
-			{label: mxResources.get('slimArrow'), value: mxConstants.ARROW_CLASSIC,
+			{label: mxResources.get('slimTip'), value: mxConstants.ARROW_CLASSIC,
 				icon: '<path d="M2 7H9"/><path fill="currentColor" d="M9 2.5L17 7L9 11.5Z"/>',
 				isSelected: function(value) { return value != mxConstants.ARROW_OPEN; }},
-			{label: mxResources.get('openArrow'), value: mxConstants.ARROW_OPEN,
+			{label: mxResources.get('openTip'), value: mxConstants.ARROW_OPEN,
 				icon: '<path d="M2 7H17M12 2L17 7L12 12"/>',
 				isSelected: function(value) { return value == mxConstants.ARROW_OPEN; }}
 		]));
