@@ -3172,6 +3172,14 @@
 		else
 		{
 			var color = this.getColor();
+			var looseEnds = this.getLooseEnds(line);
+			var isDashed = this.isDashed;
+
+			this.looseEndCount = looseEnds.length;
+
+			// The dashes of a link which will not be displayed, as long as an end is loose.
+			this.isDashed = isDashed || looseEnds.length > 0;
+			c.setDashed(this.isDashed);
 			c.setStrokeColor(color);
 			c.setFillColor(color);
 
@@ -3184,9 +3192,53 @@
 				this.paintLine(c, line);
 				this.paintPorts(c, line);
 			}
+
+			this.isDashed = isDashed;
+			this.paintLooseEnds(c, looseEnds);
 		}
 
 		c.pointerEventsValue = previousPointerEvents;
+	};
+
+	/**
+	 * The backend only keeps the ends attached to an element of the map: neither to a text,
+	 * a group or another link, although draw.io allows it.
+	 */
+	CentreonLinkShape.prototype.getLooseEnds = function(pts)
+	{
+		var graph = this.state.view.graph;
+		var cell = this.state.cell;
+
+		// The previews of the sidebar have no end to attach.
+		if (!graph.isConnectable())
+		{
+			return [];
+		}
+
+		return [pts[0], pts[pts.length - 1]].filter(function(pt, index)
+		{
+			var terminal = graph.getModel().getTerminal(cell, index == 0);
+			var type = (terminal != null && terminal.value != null && typeof terminal.value === 'object') ?
+				terminal.getAttribute('type') : null;
+
+			return !type || type === 'LINK';
+		});
+	};
+
+	CentreonLinkShape.prototype.paintLooseEnds = function(c, pts)
+	{
+		var radius = this.strokewidth * 0.5 + 5;
+
+		c.setDashed(false);
+		c.setStrokeWidth(3);
+		c.setStrokeColor('#ff4a4a');
+		c.setFillColor('#ffffff');
+
+		pts.forEach(function(pt)
+		{
+			c.ellipse(pt.x - radius, pt.y - radius, 2 * radius, 2 * radius);
+			c.fillAndStroke();
+		});
 	};
 
 	// The colors of the status and of the metrics are only known by the viewer.
@@ -3398,6 +3450,16 @@
 	{
 		return (CentreonLinkShape.isCentreonLink(state.cell)) ? CentreonLinkShape :
 			mxCellRendererGetShapeConstructor.apply(this, arguments);
+	};
+
+	// An end can get loose without moving, for example when its element is deleted.
+	var mxCellRendererIsShapeInvalid = mxCellRenderer.prototype.isShapeInvalid;
+
+	mxCellRenderer.prototype.isShapeInvalid = function(state, shape)
+	{
+		return mxCellRendererIsShapeInvalid.apply(this, arguments) ||
+			(shape instanceof CentreonLinkShape && shape.points != null &&
+				shape.looseEndCount !== shape.getLooseEnds(shape.points).length);
 	};
 
 	Graph.prototype.isCentreonLink = CentreonLinkShape.isCentreonLink;

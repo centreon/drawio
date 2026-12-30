@@ -312,6 +312,10 @@ chooses it from the type of the cell (`type="LINK"`), whatever the saved style:
 the existing maps take the new drawing without being changed. The selection
 outline uses the same shape, and follows the curve.
 
+An end which is not attached to an element of the map has a red ring, and the
+link is dashed: the backend cannot keep it. An end attached to a text, a group or
+another link is loose too, although draw.io allows it.
+
 ### `src/main/webapp/js/diagramly/Pages.js` (~160 lines)
 
 #### `DiagramPage` prototype extensions
