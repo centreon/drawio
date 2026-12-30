@@ -9758,9 +9758,19 @@
 		var graphDblClick= graph.dblClick;
 		graph.dblClick = function(evt, cell)
 		{
-			// A container opens its map. A link keeps the edition of its label.
+			// A container opens its map. A simple link has no data, but a style.
+			if (cell != null && this.isCellEditable(cell) && cell.getAttribute('type') === 'LINK' &&
+				!ui.menus.hasCentreonData(cell))
+			{
+				this.setSelectionCell(cell);
+				ui.toggleFormatPanel(true);
+				mxEvent.consume(evt);
+
+				return;
+			}
+
 			if (cell != null && this.isCellEditable(cell) && ui.menus.hasCentreonData(cell) &&
-				['RESOURCE', 'WIDGET', 'MEDIA'].includes(cell.getAttribute('type')))
+				['LINK', 'RESOURCE', 'WIDGET', 'MEDIA'].includes(cell.getAttribute('type')))
 			{
 				this.setSelectionCell(cell);
 				ui.actions.get('editData').funct();

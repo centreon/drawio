@@ -275,8 +275,9 @@ and selection. Centreon's version removes all of these and replaces them with:
 - Arrange items (via `addPopupMenuArrangeItems`)
 - Centreon items, shown conditionally by cell type:
   - `editData` for LINK/MEDIA/RESOURCE/WIDGET/CONTAINER, highlighted at the top of
-    the menu (`addPopupMenuMainItem`). A double click on a RESOURCE, WIDGET or
-    MEDIA opens it too
+    the menu (`addPopupMenuMainItem`). A double click on a LINK, RESOURCE,
+    WIDGET or MEDIA opens it too. A SIMPLE link has no data: a double click shows
+    the Format panel. Upstream draw.io would add a text to the link
   - `editCentreonStyle` ("Change style (n)") instead of `editData` when several
     RESOURCE or CONTAINER cells are selected
   - `createMapFromContainer` and `editContent` for CONTAINER cells with both
