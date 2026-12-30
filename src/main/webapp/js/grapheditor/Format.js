@@ -4629,8 +4629,8 @@ StyleFormatPanel.prototype.getCustomColors = function()
 };
 
 /**
- * [CENTREON] The only two settings of the links: their shape and, for the traffic, the tip
- * of their arrows.
+ * [CENTREON] The settings of the shape of the links: straight or curved and, for the traffic,
+ * the tip of the arrows.
  */
 StyleFormatPanel.prototype.addCentreonLinkStyle = function(links)
 {
