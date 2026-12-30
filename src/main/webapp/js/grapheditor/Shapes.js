@@ -3172,10 +3172,14 @@
 		else
 		{
 			var color = this.getColor();
-			var looseEnds = this.getLooseEnds(line);
+			// Not in the exported images: the mark is only for the edition.
+			var looseEnds = (c.root == this.node) ? this.getLooseEnds(line) : [];
 			var isDashed = this.isDashed;
 
-			this.looseEndCount = looseEnds.length;
+			if (c.root == this.node)
+			{
+				this.looseEndCount = looseEnds.length;
+			}
 
 			// The dashes of a link which will not be displayed, as long as an end is loose.
 			this.isDashed = isDashed || looseEnds.length > 0;
@@ -3280,9 +3284,17 @@
 	};
 
 	// Two metrics: a line for each direction, which meet in the middle.
+	CentreonLinkShape.prototype.hasTwoMetrics = function()
+	{
+		return !!this.state.cell.getAttribute('metricName2');
+	};
+
 	CentreonLinkShape.prototype.paintMetricLines = function(c, pts)
 	{
-		var isDouble = !!this.state.cell.getAttribute('metricName2');
+		var isDouble = this.hasTwoMetrics();
+
+		this.isDouble = isDouble;
+
 		var width = this.strokewidth * 1.5;
 		var length = this.getLength(pts);
 		var end = Math.max(0, (isDouble) ? length / 2 - this.arrowGap : length - 1);
@@ -3452,14 +3464,39 @@
 			mxCellRendererGetShapeConstructor.apply(this, arguments);
 	};
 
-	// An end can get loose without moving, for example when its element is deleted.
+	// The second metric is added or removed, and an end gets loose when its element is
+	// deleted, without any change of style or position.
+	CentreonLinkShape.prototype.isInvalid = function()
+	{
+		return (this.isDouble != null && this.isDouble !== this.hasTwoMetrics()) ||
+			(this.looseEndCount != null &&
+				this.looseEndCount !== this.getLooseEnds(this.points).length);
+	};
+
 	var mxCellRendererIsShapeInvalid = mxCellRenderer.prototype.isShapeInvalid;
 
 	mxCellRenderer.prototype.isShapeInvalid = function(state, shape)
 	{
 		return mxCellRendererIsShapeInvalid.apply(this, arguments) ||
-			(shape instanceof CentreonLinkShape && shape.points != null &&
-				shape.looseEndCount !== shape.getLooseEnds(shape.points).length);
+			(shape instanceof CentreonLinkShape && shape.isInvalid());
+	};
+
+	// A link drawn from an element has no type: the backend would ignore it.
+	var graphInsertEdge = Graph.prototype.insertEdge;
+
+	Graph.prototype.insertEdge = function(parent, id, value, source, target, style)
+	{
+		if (value == null || value === '')
+		{
+			value = mxUtils.createXmlDocument().createElement('object');
+			value.setAttribute('label', '');
+			value.setAttribute('linkType', 'SIMPLE');
+			value.setAttribute('modelId', '');
+			value.setAttribute('type', 'LINK');
+			style = 'endArrow=classic;html=1;rounded=0;strokeWidth=4;opacity=100;';
+		}
+
+		return graphInsertEdge.call(this, parent, id, value, source, target, style);
 	};
 
 	Graph.prototype.isCentreonLink = CentreonLinkShape.isCentreonLink;

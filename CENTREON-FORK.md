@@ -299,8 +299,8 @@ controls via the `TextFormatPanel-addFont-stylePanel-ContentEditing` CSS class
 
 When only links are selected, the Style panel offers their shape (Modern or
 Curved, `curved=1`) and, for the traffic links, the tip of their arrows (Slim or
-Open, `endArrow=classic|open`). These are the only two settings which the
-backend keeps, so nothing else is offered.
+Open, `endArrow=classic|open`). These are the only settings of the shape
+which the backend keeps. The fill has no effect on a link: it is not offered.
 
 ### `src/main/webapp/js/grapheditor/Shapes.js`
 
@@ -313,8 +313,11 @@ the existing maps take the new drawing without being changed. The selection
 outline uses the same shape, and follows the curve.
 
 An end which is not attached to an element of the map has a red ring, and the
-link is dashed: the backend cannot keep it. An end attached to a text, a group or
+link is dashed: the backend cannot keep it. The exported images have no mark. An end attached to a text, a group or
 another link is loose too, although draw.io allows it.
+
+A link drawn by dragging from an element becomes a simple link (`insertEdge`):
+without a type, the backend would ignore it.
 
 ### `src/main/webapp/js/diagramly/Pages.js` (~160 lines)
 
