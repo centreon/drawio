@@ -99,7 +99,8 @@ Any other style, `SWITCH` for example, is an image of the Centreon module with
 the name of the element below. The `centreonImage` shape in
 `grapheditor/Shapes.js` draws `editor/<style in lowercase>.svg`. The first size
 comes with the `setStyleProperties` message (`size`, 200 x 40 by default); the
-minimum is 20 (`grapheditor/Graph.js`). A new image needs no change here.
+minimum is 20, or 6 for the bullets, whose style starts with `BULLET`
+(`grapheditor/Graph.js`). A new image needs no change here.
 
 ### `src/main/webapp/js/grapheditor/Actions.js` (+270 lines)
 

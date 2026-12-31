@@ -11774,7 +11774,8 @@ if (typeof mxVertexHandler !== 'undefined')
 			const isResourceOrContainer = (typeCell === 'RESOURCE' || typeCell === 'CONTAINER');
 			if (isResourceOrContainer && (style === 'TAG' || this.isCentreonImageStyle(style)))
 			{
-				return Math.max(20, value);
+				// A bullet is made to be very small.
+				return Math.max(/^BULLET/.test(style) ? 6 : 20, value);
 			}
 
 			// [CENTREON] - added logic to limit the size to a minimum of 84h and 84w for all exept basic shapes
