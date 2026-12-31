@@ -507,7 +507,7 @@
 	{
 		var name = String(this.style['style']).toLowerCase();
 
-		if(/^[a-z_]+$/.test(name))
+		if(/^[a-z0-9_]+$/.test(name))
 		{
 			c.image(x, y, w, h, Graph.prototype.getCentrenMapImagePath('editor/' + name + '.svg'), true, false, false);
 		}
