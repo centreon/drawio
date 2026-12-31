@@ -9780,6 +9780,9 @@
 					ui.showError(mxResources.get('warning'), mxResources.get('editContainerDataToOpen'), mxResources.get('ok'))
 				} else {
 					ui.showError(mxResources.get('warning'), mxResources.get('saveToSeeContainer'), mxResources.get('ok'))
+					mxEvent.consume(evt);
+
+					return;
 				}
 			}
 			graphDblClick.apply(this, arguments);
