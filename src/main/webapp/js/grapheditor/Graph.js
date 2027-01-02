@@ -11715,8 +11715,12 @@ if (typeof mxVertexHandler !== 'undefined')
 					? cell.getAttribute('displayWeatherStatusBackgroundColor') === 'true'
 					: cell.getAttribute('useBackgroundStatusColor') === 'true');
 
+			// Only the colors chosen for the cell: a default color of the theme
+			// must not be saved in it.
+			var ownStyle = ';' + this.getModel().getStyle(cell);
 			var cellStyleObj = this.getCellStyle(cell);
-			var currentImageBg = cellStyleObj[mxConstants.STYLE_IMAGE_BACKGROUND];
+			var currentImageBg = ownStyle.includes(';imageBackground=')
+				? cellStyleObj[mxConstants.STYLE_IMAGE_BACKGROUND] : null;
 
 			if(shouldHideFill && currentImageBg != null)
 			{
@@ -11731,7 +11735,7 @@ if (typeof mxVertexHandler !== 'undefined')
 				// Restore imageBackground from the saved fillColor so drawio
 				// renders the picked color again.
 				var fillColor = cellStyleObj[mxConstants.STYLE_FILLCOLOR];
-				if(fillColor != null)
+				if(fillColor != null && ownStyle.includes(';fillColor='))
 				{
 					this.setCellStyles(mxConstants.STYLE_IMAGE_BACKGROUND, fillColor, [cell]);
 				}
@@ -11803,9 +11807,13 @@ if (typeof mxVertexHandler !== 'undefined')
 
 			if (!ownStyle.includes(';fontColor='))
 			{
-				var rgb = /^#(..)(..)(..)$/.exec(style[mxConstants.STYLE_FILLCOLOR]);
-				var isLight = rgb != null && parseInt(rgb[1], 16) * 0.299 +
-					parseInt(rgb[2], 16) * 0.587 + parseInt(rgb[3], 16) * 0.114 > 150;
+				// "#rrggbb", or "rgb(r, g, b)" for a former default color of the theme.
+				var fill = style[mxConstants.STYLE_FILLCOLOR];
+				var hex = /^#(..)(..)(..)$/.exec(fill);
+				var rgb = hex != null
+					? hex.slice(1).map((value) => parseInt(value, 16))
+					: String(fill).match(/\d+/g) || [];
+				var isLight = rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114 > 150;
 				style[mxConstants.STYLE_FONTCOLOR] = isLight ? '#000000' : '#ffffff';
 			}
 
