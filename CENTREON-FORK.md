@@ -278,7 +278,9 @@ and selection. Centreon's version removes all of these and replaces them with:
 - Edit items: delete, cut, copy, duplicate, lock
 - Arrange items (via `addPopupMenuArrangeItems`)
 - Centreon items, shown conditionally by cell type:
-  - `editData` for LINK/MEDIA/RESOURCE/WIDGET/CONTAINER
+  - `editData` for LINK/MEDIA/RESOURCE/WIDGET/CONTAINER, highlighted at the top of
+    the menu (`addPopupMenuMainItem`). A double click on a RESOURCE, WIDGET or
+    MEDIA opens it too
   - `editCentreonStyle` ("Change style (n)") instead of `editData` when several
     RESOURCE or CONTAINER cells are selected
   - `createMapFromContainer` and `editContent` for CONTAINER cells with both
