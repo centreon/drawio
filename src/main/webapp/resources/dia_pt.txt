@@ -1294,3 +1294,4 @@ otherUsersEditing=Other user(s) are editing this diagram
 firstTimeGD=First time to access this file?
 drawioGDAppNotInstalled=draw.io Google Drive app is not installed, please install it first
 ConfDC415Error=Saving drafts is blocked. If you have "Attachment Checker for Confluence" app, please update to the latest version.
+editCentreonStyle=Alterar o estilo
