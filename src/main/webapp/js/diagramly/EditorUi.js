@@ -15135,6 +15135,12 @@
 					}
 					else if (data.action == 'loadFromContainer')
 					{
+						// Asked twice: the map is already open, maybe changed since.
+						if (this.getPageByViewId(data.data.viewId) != null)
+						{
+							return;
+						}
+
 						var node = (data.xml != null && data.xml.length > 0) ? mxUtils.parseXml(data.xml).documentElement : null;
 						var cause = Editor.extractParserError(node, mxResources.get('invalidOrMissingFile'));
 						if (!cause)

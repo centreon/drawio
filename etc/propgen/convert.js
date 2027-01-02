@@ -112,10 +112,6 @@ async function main()
         }
 
         const termsToTranslate = {
-          alreadyOpen: {
-            en: 'The tab for this container is already open!',
-            fr: "L'onglet pour ce conteneur est déjà ouvert !",
-          },
           closeOthers: {
             en: 'Close others',
             fr: 'Fermer les autres onglets',

@@ -1294,7 +1294,6 @@ otherUsersEditing=Other user(s) are editing this diagram
 firstTimeGD=Première fois sur ce fichier ?
 drawioGDAppNotInstalled=draw.io Google Drive app is not installed, please install it first
 ConfDC415Error=Saving drafts is blocked. If you have "Attachment Checker for Confluence" app, please update to the latest version.
-alreadyOpen=L'onglet pour ce conteneur est déjà ouvert !
 closeOthers=Fermer les autres onglets
 createMapFromContainer=Créer une carte à partir d'un conteneur
 editCentreonStyle=Changer le style

@@ -1889,14 +1889,22 @@ EditorUi.prototype.getLinkForPage = function(page, params, lightbox)
 };
 
 /**
+ * [CENTREON] Returns the open tab of a map.
+ */
+EditorUi.prototype.getPageByViewId = function(viewId)
+{
+	return (this.pages || []).filter(function(page)
+	{
+		return viewId != null && page.getViewId() == viewId;
+	})[0];
+};
+
+/**
  * [CENTREON] Opens the map of a container: its tab if there is one, else a new tab.
  */
 EditorUi.prototype.openContainer = function(viewId, label)
 {
-	var page = this.pages.filter(function(page)
-	{
-		return page.getViewId() == viewId;
-	})[0];
+	var page = this.getPageByViewId(viewId);
 
 	if (page != null)
 	{
@@ -1955,7 +1963,6 @@ EditorUi.prototype.setContainerPath = function(path)
  */
 EditorUi.prototype.getContainerPath = function()
 {
-	var pages = this.pages || [];
 	var parents = this.containerParents || {};
 	var path = [];
 	var visited = {};
@@ -1967,10 +1974,7 @@ EditorUi.prototype.getContainerPath = function()
 		visited[level.viewId] = true;
 
 		// An open map may have been renamed.
-		var page = pages.filter(function(page)
-		{
-			return page.getViewId() == level.viewId;
-		})[0];
+		var page = this.getPageByViewId(level.viewId);
 
 		path.unshift({viewId: level.viewId, label: (page != null) ? page.getName() : level.label});
 		level = parents[level.viewId];
@@ -2011,6 +2015,7 @@ EditorUi.prototype.initContainerPath = function(wrapper)
 	bar.className = 'centreonPath';
 	bar.style.display = 'none';
 	wrapper.appendChild(bar);
+	var shownPath = null;
 
 	function createButton(text, title, level)
 	{
@@ -2031,14 +2036,22 @@ EditorUi.prototype.initContainerPath = function(wrapper)
 	function update()
 	{
 		var path = ui.getContainerPath();
+		var key = JSON.stringify(path);
+		var hasChanged = key != shownPath;
 		var isVisible = path.length > 1;
 		var current = path.pop();
 
-		bar.innerText = '';
 		bar.style.display = (isVisible) ? '' : 'none';
 		diagram.style.top = (top + ((isVisible) ? height : 0)) + 'px';
 
-		if (isVisible)
+		// A button replaced while it is being pressed would lose the click.
+		if (hasChanged)
+		{
+			shownPath = key;
+			bar.innerText = '';
+		}
+
+		if (isVisible && hasChanged)
 		{
 			var above = path[path.length - 1];
 			createButton('\u2190', mxResources.get('back') + ' (' + above.label + ')', above)
