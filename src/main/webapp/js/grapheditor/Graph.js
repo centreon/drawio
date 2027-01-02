@@ -11645,7 +11645,7 @@ if (typeof mxVertexHandler !== 'undefined')
 		// The styles that are not built in the editor are images of the Centreon module.
 		Graph.prototype.isCentreonImageStyle = function(style)
 		{
-			return /^[A-Z][A-Z_]*$/.test(style) && !['DEFAULT', 'GEOMETRIC', 'ICON', 'TAG', 'WEATHER'].includes(style);
+			return /^[A-Z][A-Z0-9_]*$/.test(style) && !['DEFAULT', 'GEOMETRIC', 'ICON', 'TAG', 'WEATHER'].includes(style);
 		}
 
 		Graph.prototype.handleCentreonStyleChangeForCells = function(cells, value, size)
