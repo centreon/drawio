@@ -98,8 +98,9 @@ colors are in `grapheditor/Graph.js`.
 Any other style is an image of the Centreon module with the name of the element
 below. The `centreonImage` shape in `grapheditor/Shapes.js` draws
 `editor/<style in lowercase>.svg`. The first size comes with the
-`setStyleProperties` message (`size`, 200 x 40 by default); the minimum is 20
-(`grapheditor/Graph.js`). A new image needs no change here.
+`setStyleProperties` message (`size`, 200 x 40 by default); the minimum is 20, or
+6 for the bullets, whose style starts with `BULLET` (`grapheditor/Graph.js`). A
+new image needs no change here.
 
 ### `src/main/webapp/js/grapheditor/Actions.js` (+270 lines)
 
@@ -217,7 +218,7 @@ Enforces Centreon's size rules:
 
 - WIDGET: minimum dimension of 84
 - RESOURCE/CONTAINER with TAG style, or drawn with an image of the module:
-  minimum dimension of 20
+  minimum dimension of 20 (6 for the bullets)
 - RESOURCE/CONTAINER with another non-GEOMETRIC style: minimum dimension clamped
   to 84
 - RESOURCE/CONTAINER with GEOMETRIC style: dimension clamped to range [20, 84]
