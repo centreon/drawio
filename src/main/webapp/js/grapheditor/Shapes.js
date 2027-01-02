@@ -3194,6 +3194,18 @@
 		else
 		{
 			var color = this.getColor();
+			// Not in the exported images: the mark is only for the edition.
+			var looseEnds = (c.root == this.node) ? this.getLooseEnds(line) : [];
+			var isDashed = this.isDashed;
+
+			if (c.root == this.node)
+			{
+				this.looseEndCount = looseEnds.length;
+			}
+
+			// The dashes of a link which will not be displayed, as long as an end is loose.
+			this.isDashed = isDashed || looseEnds.length > 0;
+			c.setDashed(this.isDashed);
 			c.setStrokeColor(color);
 			c.setFillColor(color);
 
@@ -3206,9 +3218,57 @@
 				this.paintLine(c, line);
 				this.paintPorts(c, line);
 			}
+
+			this.isDashed = isDashed;
+			this.paintLooseEnds(c, looseEnds);
 		}
 
 		c.pointerEventsValue = previousPointerEvents;
+	};
+
+	/**
+	 * The backend only keeps the ends attached to an element of the map: neither to a text,
+	 * a group or another link, although draw.io allows it.
+	 */
+	var isMapElement = function(cell)
+	{
+		var type = (cell != null && cell.value != null && typeof cell.value === 'object') ?
+			cell.getAttribute('type') : null;
+
+		return !!type && type !== 'LINK';
+	};
+
+	CentreonLinkShape.prototype.getLooseEnds = function(pts)
+	{
+		var graph = this.state.view.graph;
+		var cell = this.state.cell;
+
+		// The previews of the sidebar have no end to attach.
+		if (!graph.isConnectable())
+		{
+			return [];
+		}
+
+		return [pts[0], pts[pts.length - 1]].filter(function(pt, index)
+		{
+			return !isMapElement(graph.getModel().getTerminal(cell, index == 0));
+		});
+	};
+
+	CentreonLinkShape.prototype.paintLooseEnds = function(c, pts)
+	{
+		var radius = this.strokewidth * 0.5 + 5;
+
+		c.setDashed(false);
+		c.setStrokeWidth(3);
+		c.setStrokeColor('#ff4a4a');
+		c.setFillColor('#ffffff');
+
+		pts.forEach(function(pt)
+		{
+			c.ellipse(pt.x - radius, pt.y - radius, 2 * radius, 2 * radius);
+			c.fillAndStroke();
+		});
 	};
 
 	// The colors of the status and of the metrics are only known by the viewer.
@@ -3433,10 +3493,13 @@
 			mxCellRendererGetShapeConstructor.apply(this, arguments);
 	};
 
-	// The second metric is added or removed without any change of style or position.
+	// The second metric is added or removed, and an end gets loose when its element is
+	// deleted, without any change of style or position.
 	CentreonLinkShape.prototype.isInvalid = function()
 	{
-		return this.isDouble != null && this.isDouble !== this.hasTwoMetrics();
+		return (this.isDouble != null && this.isDouble !== this.hasTwoMetrics()) ||
+			(this.looseEndCount != null &&
+				this.looseEndCount !== this.getLooseEnds(this.points).length);
 	};
 
 	var mxCellRendererIsShapeInvalid = mxCellRenderer.prototype.isShapeInvalid;
@@ -3445,6 +3508,24 @@
 	{
 		return mxCellRendererIsShapeInvalid.apply(this, arguments) ||
 			(shape instanceof CentreonLinkShape && shape.isInvalid());
+	};
+
+	// A link created from an element has no type: the backend would ignore it.
+	var graphInsertEdge = Graph.prototype.insertEdge;
+
+	Graph.prototype.insertEdge = function(parent, id, value, source, target, style)
+	{
+		if ((value == null || value === '') && (isMapElement(source) || isMapElement(target)))
+		{
+			value = mxUtils.createXmlDocument().createElement('object');
+			value.setAttribute('label', '');
+			value.setAttribute('linkType', 'SIMPLE');
+			value.setAttribute('modelId', '');
+			value.setAttribute('type', 'LINK');
+			style = 'endArrow=classic;html=1;rounded=0;strokeWidth=4;opacity=100;dashed=0;';
+		}
+
+		return graphInsertEdge.call(this, parent, id, value, source, target, style);
 	};
 
 	// As in the viewer, the label follows the curve and not the line between the points.
