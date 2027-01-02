@@ -14,7 +14,6 @@ var CentreonDock = function(ui, key, side, width, isOpened, fn)
 	var storageKey = 'centreon-map-editor-' + key + '-reduced';
 	var isEnabled = true;
 	var isHovered = false;
-	var margin = 0;
 	var timer = null;
 
 	try
@@ -90,16 +89,11 @@ var CentreonDock = function(ui, key, side, width, isOpened, fn)
 		// Refreshing the editor resets the position of the diagram.
 		if (diagram.style[side] != newMargin + 'px')
 		{
-			diagram.style[side] = newMargin + 'px';
-
-			// The drawing does not move under the eyes of the user.
-			if (side == 'left')
+			CentreonDock.keepDrawingInPlace(ui, function()
 			{
-				diagram.scrollLeft += newMargin - margin;
-			}
-
-			margin = newMargin;
-			ui.editor.graph.sizeDidChange();
+				diagram.style[side] = newMargin + 'px';
+				ui.editor.graph.sizeDidChange();
+			});
 		}
 	};
 
@@ -224,6 +218,23 @@ var CentreonDock = function(ui, key, side, width, isOpened, fn)
 	};
 
 	layout();
+};
+
+// The drawing does not move under the eyes of the user when the size of its area
+// changes: the browser scrolls it near its ends.
+CentreonDock.keepDrawingInPlace = function(ui, change)
+{
+	var diagram = ui.diagramContainer;
+	var view = ui.editor.graph.view;
+
+	function getLeft()
+	{
+		return diagram.offsetLeft + view.translate.x * view.scale - diagram.scrollLeft;
+	};
+
+	var left = getLeft();
+	change();
+	diagram.scrollLeft += getLeft() - left;
 };
 
 CentreonDock.addStyle = function()
@@ -673,17 +684,20 @@ EditorUi.initMinimalTheme = function()
 	var editorUiRefresh = EditorUi.prototype.refresh;
 	EditorUi.prototype.refresh = function()
 	{
-		editorUiRefresh.apply(this, arguments);
-
-		if (this.sidebarWindow != null)
+		CentreonDock.keepDrawingInPlace(this, () =>
 		{
-			this.sidebarWindow.window.fit();
-		}
+			editorUiRefresh.apply(this, arguments);
 
-		if (this.formatWindow != null)
-		{
-			this.formatWindow.window.fit();
-		}
+			if (this.sidebarWindow != null)
+			{
+				this.sidebarWindow.window.fit();
+			}
+
+			if (this.formatWindow != null)
+			{
+				this.formatWindow.window.fit();
+			}
+		});
 	};
 
     // Disables centering of graph after iframe resize

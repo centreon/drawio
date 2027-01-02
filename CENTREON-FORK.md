@@ -57,7 +57,7 @@ The `save` handler no longer resets `editor.modified = false` after postMessage
 Reduced the font dialog height from 180 to 100 when `Editor.enableWebFonts` is
 false, since the Google Fonts section is removed (see Dialogs.js).
 
-### `src/main/webapp/js/diagramly/Minimal.js` (~35 lines)
+### `src/main/webapp/js/diagramly/Minimal.js` (~320 lines)
 
 Tailored the "min" theme (compact layout) toolbar:
 
