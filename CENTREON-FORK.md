@@ -57,12 +57,13 @@ The `save` handler no longer resets `editor.modified = false` after postMessage
 Reduced the font dialog height from 180 to 100 when `Editor.enableWebFonts` is
 false, since the Google Fonts section is removed (see Dialogs.js).
 
-### `src/main/webapp/js/diagramly/Minimal.js` (~35 lines)
+### `src/main/webapp/js/diagramly/Minimal.js` (~320 lines)
 
-Tailored the "min" theme (compact layout with floating panels) toolbar:
+Tailored the "min" theme (compact layout) toolbar:
 
 - Removed sharing, external storage, and template insertion items
-- Kept floating format and sidebar panels that Centreon's map editor uses
+- Kept the Shapes and Format panels that Centreon's map editor uses, docked on
+  the sides (see `CentreonDock` below)
 - Preserved page tab container styling (`tabContainer.style.right = '70px'`)
   to make room for the zoom level indicator
 
@@ -447,6 +448,16 @@ This allows Centreon to control label visibility per cell without changing
 the label text itself.
 
 ---
+
+### `src/main/webapp/js/diagramly/Minimal.js`
+
+- `CentreonDock`: the Shapes and Format panels are docked on the left and on the
+  right of the diagram instead of floating over it. An open panel reduces the
+  drawing area; a reduced one is a thin bar with its name, and shows over the
+  diagram on hover. The choice is kept in `localStorage`
+  (`centreon-map-editor-<shapes|format>-reduced`).
+- `ui.sidebarWindow` and `ui.formatWindow` are `CentreonDock` objects in this theme.
+  `getWindows` leaves them out, so that closing a file does not reduce them.
 
 ## Key Design Patterns
 
