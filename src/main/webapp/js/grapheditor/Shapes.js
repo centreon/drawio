@@ -3142,11 +3142,28 @@
 
 	CentreonLinkShape.prototype.arrowGap = 5;
 
+	// The dashes of the viewer: with round ends, those of draw.io would touch. The keys
+	// are the patterns which the backend keeps.
+	CentreonLinkShape.prototype.dashPatterns = {
+		'': '2 2',
+		'1 1': '0.1 2',
+		'1 2': '2 2 0.1 2',
+		'1 4': '2 2 0.1 2 0.1 2'
+	};
+
 	CentreonLinkShape.isCentreonLink = function(cell)
 	{
 		return cell != null && cell.edge == true && cell.value != null &&
 			typeof cell.value === 'object' && cell.getAttribute('type') === 'LINK';
 	};
+
+	CentreonLinkShape.isCurved = function(state)
+	{
+		return mxUtils.getValue(state.style, mxConstants.STYLE_CURVED, null) == '1';
+	};
+
+	// A curve goes beyond the box of its points.
+	CentreonLinkShape.prototype.updateBoundingBox = mxConnector.prototype.updateBoundingBox;
 
 	CentreonLinkShape.prototype.paintEdgeShape = function(c, pts)
 	{
@@ -3157,13 +3174,18 @@
 
 		var isOutline = this.outline || this.state.shape != this;
 		var isMetric = this.state.cell.getAttribute('linkType') === 'METRIC';
-		var line = (mxUtils.getValue(this.style, mxConstants.STYLE_CURVED, null) == '1') ?
-			this.getCurve(pts) : pts;
+		var line = (CentreonLinkShape.isCurved(this.state)) ? this.getCurve(pts) : pts;
+		var pattern = this.dashPatterns[mxUtils.getValue(this.style, mxConstants.STYLE_DASH_PATTERN, '')];
 		var previousPointerEvents = c.pointerEventsValue;
 
 		c.pointerEventsValue = 'stroke';
 		c.setLineCap('round');
 		c.setLineJoin('round');
+
+		if (!isOutline && pattern != null)
+		{
+			c.setDashPattern(pattern);
+		}
 
 		if (isOutline)
 		{
@@ -3192,8 +3214,11 @@
 	// The colors of the status and of the metrics are only known by the viewer.
 	CentreonLinkShape.prototype.getColor = function()
 	{
-		// The style of the state also holds the default color of the editor.
-		var color = /(?:^|;)strokeColor=(?!default|none)([^;]+)/.exec(this.state.cell.style);
+		// The style of the state also holds the default colors of the editor. As in the viewer,
+		// an older link may have its color in the fill.
+		var style = this.state.cell.style;
+		var color = /(?:^|;)strokeColor=(?!default|none)([^;]+)/.exec(style) ||
+			/(?:^|;)fillColor=(?!default|none)([^;]+)/.exec(style);
 
 		if (color != null && this.state.cell.getAttribute('linkType') === 'SIMPLE')
 		{
@@ -3230,7 +3255,7 @@
 	// Two metrics: a line for each direction, which meet in the middle.
 	CentreonLinkShape.prototype.hasTwoMetrics = function()
 	{
-		return !!this.state.cell.getAttribute('metricName2');
+		return !!this.state.cell.getAttribute('metricName2') && !!this.state.cell.getAttribute('resourceId');
 	};
 
 	CentreonLinkShape.prototype.paintMetricLines = function(c, pts)
@@ -3421,6 +3446,31 @@
 		return mxCellRendererIsShapeInvalid.apply(this, arguments) ||
 			(shape instanceof CentreonLinkShape && shape.isInvalid());
 	};
+
+	// As in the viewer, the label follows the curve and not the line between the points.
+	['getPoint', 'getRelativePoint'].forEach(function(name)
+	{
+		var getPoint = mxGraphView.prototype[name];
+
+		mxGraphView.prototype[name] = function(state)
+		{
+			var pts = state.absolutePoints;
+			var args = Array.prototype.slice.call(arguments);
+
+			if (CentreonLinkShape.isCentreonLink(state.cell) && CentreonLinkShape.isCurved(state) &&
+				pts != null && pts.length > 1 && pts.indexOf(null) < 0)
+			{
+				var shape = new CentreonLinkShape();
+				shape.state = state;
+				shape.scale = 1;
+				args[0] = new mxCellState(this, state.cell, state.style);
+				args[0].absolutePoints = shape.getCurve(pts);
+				this.updateEdgeBounds(args[0]);
+			}
+
+			return getPoint.apply(this, args);
+		};
+	});
 
 	Graph.prototype.isCentreonLink = CentreonLinkShape.isCentreonLink;
 	
