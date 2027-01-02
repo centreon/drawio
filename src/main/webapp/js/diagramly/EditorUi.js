@@ -15228,47 +15228,57 @@
 					else if (data.action === 'setStyleProperties') {
 						var graph = this.editor.graph;
 
-						if(data.shapes === 'ResourcesAndContainer')
+						// A single step to undo, whatever the number of properties.
+						graph.getModel().beginUpdate();
+						try
 						{
-							const cells = graph.getSelectionCells();
-							const contextualMenuCellType = ['RESOURCE','CONTAINER']
-							const FilteredCells = cells.filter((cell) => {
-								const typeCell = cell.getAttribute('type');
-								return contextualMenuCellType.includes(typeCell)
-							})
+							if(data.shapes === 'ResourcesAndContainer')
+							{
+								const cells = graph.getSelectionCells();
+								const contextualMenuCellType = ['RESOURCE','CONTAINER']
+								const FilteredCells = cells.filter((cell) => {
+									const typeCell = cell.getAttribute('type');
+									return contextualMenuCellType.includes(typeCell)
+								})
+
+								for (const [key, value] of Object.entries(data.data)) {
+									if(key === 'style')
+									{
+										graph.handleCentreonStyleChangeForCells(FilteredCells, value, data.size)
+									}
+									graph.setCellStyles(key, value, FilteredCells);
+								}
+
+								return;
+							}
+
+							// Unlike setDataProperties, no Centreon wizard that stores graph._centreonEditCell
+							// ever sends setStyleProperties, so graph.getSelectionCell() is sufficient here.
+							var cell = graph.getSelectionCell();
+							var cellStyle = graph.getModel().getStyle(cell);
 
 							for (const [key, value] of Object.entries(data.data)) {
-								if(key === 'style')
-								{
-									graph.handleCentreonStyleChangeForCells(FilteredCells, value, data.size)
-								}
-								graph.setCellStyles(key, value, FilteredCells);
-							}
+								if (cellStyle.includes(key)) {
+									var search = new RegExp(`${key}=(.+?);`, 'g');
+									if(key === 'style')
+									{
+										graph.handleCentreonStyleChange(cell, cellStyle, value, data.size);
+										// handleCentreonStyleChange writes through the model
+										// (setCellStyles); re-read the cell's style so the
+										// final setStyle below preserves those changes.
+										cellStyle = graph.getModel().getStyle(cell);
+									}
 
-							return;
+									cellStyle = cellStyle.replace(search, `${key}=${value};`);
+								}
+							}
+							graph.getModel().setStyle(cell, cellStyle);
+						}
+						finally
+						{
+							graph.getModel().endUpdate();
 						}
 
-						// Unlike setDataProperties, no Centreon wizard that stores graph._centreonEditCell
-						// ever sends setStyleProperties, so graph.getSelectionCell() is sufficient here.
-						var cell = graph.getSelectionCell();
-						var cellStyle = graph.getModel().getStyle(cell);
-
-						for (const [key, value] of Object.entries(data.data)) {
-							if (cellStyle.includes(key)) {
-								var search = new RegExp(`${key}=(.+?);`, 'g');
-								if(key === 'style')
-								{
-									graph.handleCentreonStyleChange(cell, cellStyle, value, data.size);
-									// handleCentreonStyleChange writes through the model
-									// (setCellStyles); re-read the cell's style so the
-									// final setStyle below preserves those changes.
-									cellStyle = graph.getModel().getStyle(cell);
-								}
-
-								cellStyle = cellStyle.replace(search, `${key}=${value};`);
-							}
-						}
-						graph.getModel().setStyle(cell, cellStyle);
 						return;
 					}
 					else if (data.action === 'setDataProperties') {
