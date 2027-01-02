@@ -121,8 +121,12 @@ async function main()
             fr: "Créer une carte à partir d'un conteneur",
           },
           editCentreonStyle: {
+            de: 'Stil ändern',
             en: 'Change style',
+            es: 'Cambiar el estilo',
             fr: 'Changer le style',
+            pt: 'Alterar o estilo',
+            'pt-br': 'Alterar o estilo',
           },
           editContainerDataToOpen: {
             en: 'To be able to edit the container, name it and then save the view.',
@@ -154,15 +158,12 @@ async function main()
           },
         };
       
-          const indexI18 = codes.indexOf('i18n');
-          const indexFr = codes.indexOf('fr');
-          const indexEn = codes.indexOf('en');
-      
-          Object.keys(termsToTranslate).forEach((termToTranslate) => {
-            const translateTermTo = termsToTranslate[termToTranslate];
-            outputFiles[indexI18] += `${termToTranslate}=${termToTranslate}\n`;
-            outputFiles[indexEn] += `${termToTranslate}=${translateTermTo.en}\n`;
-            outputFiles[indexFr] += `${termToTranslate}=${translateTermTo.fr}\n`;
+          const indexes = Object.fromEntries(codes.map((code, index) => [code.toLowerCase(), index]));
+
+          Object.entries(termsToTranslate).forEach(([term, translations]) => {
+            Object.entries({ i18n: term, ...translations }).forEach(([lang, label]) => {
+              outputFiles[indexes[lang]] += `${term}=${label}\n`;
+            });
           });
 
         let outDir = './resources';
