@@ -148,11 +148,12 @@ an existing CONTAINER cell on the diagram.
 
 #### `editContent` action override
 
-Checks if a CONTAINER cell has both `viewId` and a non-empty `label`. If the
-label matches an existing page name, shows an error (`'pageAlreadyExists'`).
-Otherwise sends event `'createDrawioPageFromContainer'` to the parent. This
-enables Centreon's "drill-down" navigation where clicking a CONTAINER opens a
-dedicated sub-map page.
+Checks if a CONTAINER cell has both `viewId` and a non-empty `label`, then opens
+its map with `enterContainer` (see "Path of the containers"): the tab of the map
+is selected when it is already open, otherwise the event
+`'createDrawioPageFromContainer'` is sent to the parent. This enables Centreon's
+"drill-down" navigation where clicking a CONTAINER opens a dedicated sub-map
+page.
 
 #### `pasteHere` and `duplicate` action overrides
 
@@ -321,7 +322,7 @@ This replaces an earlier workaround that hid only individual content-editing
 controls via the `TextFormatPanel-addFont-stylePanel-ContentEditing` CSS class
 (removed from `styles/centreon.css`).
 
-### `src/main/webapp/js/diagramly/Pages.js` (~160 lines)
+### `src/main/webapp/js/diagramly/Pages.js` (~360 lines)
 
 #### `DiagramPage` prototype extensions
 
@@ -335,6 +336,17 @@ DiagramPage.prototype.setSaved = function(value) { ... }
 - `viewId` links a draw.io page to its corresponding Centreon map view in the
   backend database
 - `saved` tracks whether the page has unsaved changes
+
+#### Path of the containers
+
+- `enterContainer` opens the map of a container (double click or `editContent`): its
+  tab when it is already open, else a new one. It keeps in `containerParents` the
+  map it was opened from.
+- `initContainerPath` adds the bar with the back button and the path above the
+  diagram, displayed in a container only (`min` theme).
+- `setContainerPath` reads the optional `data.path` of the `load` message: the maps
+  (`viewId`, `label`) from the root to the one being loaded. Without it, the editor
+  only knows the maps crossed since it was opened.
 
 #### Last-page deletion guard
 

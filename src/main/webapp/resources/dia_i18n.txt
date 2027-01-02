@@ -1294,7 +1294,6 @@ otherUsersEditing=otherUsersEditing
 firstTimeGD=firstTimeGD
 drawioGDAppNotInstalled=drawioGDAppNotInstalled
 ConfDC415Error=ConfDC415Error
-alreadyOpen=alreadyOpen
 closeOthers=closeOthers
 createMapFromContainer=createMapFromContainer
 editCentreonStyle=editCentreonStyle

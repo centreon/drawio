@@ -877,15 +877,7 @@ this.addAction('editContent', function()
 
 	if(cell !== null) {
 		if (cell.getAttribute('viewId') && cell.getAttribute('label') && cell.getAttribute('type') === 'CONTAINER') {					
-			if(ui.pages.filter((page) => page.getViewId() === cell.getAttribute('viewId')).length == 0) {
-				parent.postMessage(JSON.stringify({
-					event: 'createDrawioPageFromContainer',
-					viewId: cell.getAttribute('viewId'),
-					label: cell.getAttribute('label'),
-				}), '*');						
-			}else {
-				ui.showError(mxResources.get('warning'), mxResources.get('alreadyOpen'), mxResources.get('ok'))
-			}
+			ui.enterContainer(cell);
 		}else if(!cell.getAttribute('viewId') && cell.getAttribute('label') && cell.getAttribute('type') === 'CONTAINER') {
 			ui.showError(mxResources.get('warning'), mxResources.get('saveToSeeContainer'), mxResources.get('ok'))
 		}else if(cell.getAttribute('viewId') && !cell.getAttribute('label') && cell.getAttribute('type') === 'CONTAINER') {

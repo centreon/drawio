@@ -1122,6 +1122,7 @@ EditorUi.initMinimalTheme = function()
         var wrapper = document.createElement('div');
         wrapper.style.cssText = 'position:absolute;top:0px;left:0px;right:0px;bottom:0px;overflow:hidden;';
         ui.diagramContainer.style.top = '47px';
+		ui.initContainerPath(wrapper);
 
 		var insertImage = Editor.addBoxImage;
 		
