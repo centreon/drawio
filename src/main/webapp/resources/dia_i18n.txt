@@ -1305,3 +1305,5 @@ proceed=proceed
 proceedMessage=proceedMessage
 saveToSeeContainer=saveToSeeContainer
 canNotDeleteContainer=canNotDeleteContainer
+slimTip=slimTip
+openTip=openTip

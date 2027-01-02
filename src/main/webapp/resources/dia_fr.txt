@@ -507,7 +507,7 @@ middle=Au centre
 minimal=Mini
 misc=Divers
 mockups=Maquettes
-modern=Modern
+modern=Moderne
 modificationDate=Date de modification
 modifiedBy=Modifié par
 more=Plus
@@ -1306,3 +1306,5 @@ proceedMessage=Vous avez des changements non enregistrés.
 Si vous continuez, toutes les modifications seront perdues.
 saveToSeeContainer=Pour pouvoir voir le contenu du conteneur, sauvegardez-le.
 canNotDeleteContainer=Vous ne pouvez pas fermer le dernier onglet.
+slimTip=Fine
+openTip=Ouverte
