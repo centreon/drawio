@@ -59,10 +59,11 @@ false, since the Google Fonts section is removed (see Dialogs.js).
 
 ### `src/main/webapp/js/diagramly/Minimal.js` (~35 lines)
 
-Tailored the "min" theme (compact layout with floating panels) toolbar:
+Tailored the "min" theme (compact layout) toolbar:
 
 - Removed sharing, external storage, and template insertion items
-- Kept floating format and sidebar panels that Centreon's map editor uses
+- Kept the Shapes and Format panels that Centreon's map editor uses, docked on
+  the sides (see `CentreonDock` below)
 - Preserved page tab container styling (`tabContainer.style.right = '70px'`)
   to make room for the zoom level indicator
 
