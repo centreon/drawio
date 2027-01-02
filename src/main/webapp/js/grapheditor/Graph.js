@@ -1258,7 +1258,7 @@ Graph = function(container, model, renderHint, stylesheet, themes, standalone)
 				{
 					this.setCellDimensions(cell, 20, 20); // or change it to 84, to see with romain
 				}
-				else if(style && style !== 'GEOMETRIC' && geo.width <= 84)
+				else if(style && style !== 'GEOMETRIC' && style !== 'TAG' && geo.width <= 84)
 				{
 					this.setCellDimensions(cell, 84, 84);
 				}
@@ -11661,6 +11661,22 @@ if (typeof mxVertexHandler !== 'undefined')
 				this.setCellDimensions(cell, 84, 84);
 			}
 
+			if(value === 'TAG' && !cellStyle.includes('style=TAG;'))
+			{
+				this.setCellDimensions(cell, 130, 32);
+				this.setCellStyles(mxConstants.STYLE_SHAPE, 'centreonTag', [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_MIDDLE, [cell]);
+				this.setCellStyles(mxConstants.STYLE_LABEL_BACKGROUNDCOLOR, mxConstants.NONE, [cell]);
+			}
+			else if(value !== 'TAG' && cellStyle.includes('style=TAG;'))
+			{
+				var size = value === 'GEOMETRIC' ? 20 : 84;
+				this.setCellDimensions(cell, size, size);
+				this.setCellStyles(mxConstants.STYLE_SHAPE, mxConstants.SHAPE_IMAGE, [cell]);
+				this.setCellStyles(mxConstants.STYLE_VERTICAL_ALIGN, mxConstants.ALIGN_BOTTOM, [cell]);
+				this.setCellStyles(mxConstants.STYLE_LABEL_BACKGROUNDCOLOR, null, [cell]);
+			}
+
 			if(value === 'WEATHER' && !cellStyle.includes('style=WEATHER;'))
 			{
 				this.addWeatherIconToResource(cell);
@@ -11693,13 +11709,18 @@ if (typeof mxVertexHandler !== 'undefined')
 				newStyle = this.getCellStyle(cell)['style'];
 			}
 
-			var shouldHideFill = newStyle === 'GEOMETRIC' ||
+			// TAG paints fillColor itself.
+			var shouldHideFill = newStyle === 'GEOMETRIC' || newStyle === 'TAG' ||
 				(newStyle === 'WEATHER'
 					? cell.getAttribute('displayWeatherStatusBackgroundColor') === 'true'
 					: cell.getAttribute('useBackgroundStatusColor') === 'true');
 
+			// Only the colors chosen for the cell: a default color of the theme
+			// must not be saved in it.
+			var ownStyle = ';' + this.getModel().getStyle(cell);
 			var cellStyleObj = this.getCellStyle(cell);
-			var currentImageBg = cellStyleObj[mxConstants.STYLE_IMAGE_BACKGROUND];
+			var currentImageBg = ownStyle.includes(';imageBackground=')
+				? cellStyleObj[mxConstants.STYLE_IMAGE_BACKGROUND] : null;
 
 			if(shouldHideFill && currentImageBg != null)
 			{
@@ -11714,7 +11735,7 @@ if (typeof mxVertexHandler !== 'undefined')
 				// Restore imageBackground from the saved fillColor so drawio
 				// renders the picked color again.
 				var fillColor = cellStyleObj[mxConstants.STYLE_FILLCOLOR];
-				if(fillColor != null)
+				if(fillColor != null && ownStyle.includes(';fillColor='))
 				{
 					this.setCellStyles(mxConstants.STYLE_IMAGE_BACKGROUND, fillColor, [cell]);
 				}
@@ -11737,6 +11758,11 @@ if (typeof mxVertexHandler !== 'undefined')
 			}
 			
 			const isResourceOrContainer = (typeCell === 'RESOURCE' || typeCell === 'CONTAINER');
+			if (isResourceOrContainer && style === 'TAG')
+			{
+				return Math.max(20, value);
+			}
+
 			// [CENTREON] - added logic to limit the size to a minimum of 84h and 84w for all exept basic shapes
 			if (isResourceOrContainer && style && style !== 'GEOMETRIC' && value <= 84)
 			{
@@ -11755,6 +11781,43 @@ if (typeof mxVertexHandler !== 'undefined')
 
 			return value;
 
+		}
+
+		/**
+		 * Default colors of a tag: only shown, never written in the cell.
+		 */
+		var graphGetCellStyle = Graph.prototype.getCellStyle;
+
+		Graph.prototype.getCellStyle = function(cell)
+		{
+			var style = graphGetCellStyle.apply(this, arguments);
+
+			if (style == null || style[mxConstants.STYLE_SHAPE] !== 'centreonTag')
+			{
+				return style;
+			}
+
+			var ownStyle = ';' + this.model.getStyle(cell);
+			style = mxUtils.clone(style);
+
+			if (!ownStyle.includes(';fillColor='))
+			{
+				style[mxConstants.STYLE_FILLCOLOR] = '#1b2f5c';
+			}
+
+			if (!ownStyle.includes(';fontColor='))
+			{
+				// "#rrggbb", or "rgb(r, g, b)" for a former default color of the theme.
+				var fill = style[mxConstants.STYLE_FILLCOLOR];
+				var hex = /^#(..)(..)(..)$/.exec(fill);
+				var rgb = hex != null
+					? hex.slice(1).map((value) => parseInt(value, 16))
+					: String(fill).match(/\d+/g) || [];
+				var isLight = rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114 > 150;
+				style[mxConstants.STYLE_FONTCOLOR] = isLight ? '#000000' : '#ffffff';
+			}
+
+			return style;
 		}
 
 		Graph.prototype.addWeatherIconToResource = function(cell)

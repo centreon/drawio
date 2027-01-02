@@ -4209,7 +4209,7 @@ StyleFormatPanel.prototype.init = function()
 						? 'displayWeatherStatusBackgroundColor'
 						: 'useBackgroundStatusColor';
 					if(centreonStyle === 'GEOMETRIC' ||
-						cells[i].getAttribute(statusBgAttr) === 'true')
+						(centreonStyle !== 'TAG' && cells[i].getAttribute(statusBgAttr) === 'true'))
 					{
 						hideCentreonResourceFill = true;
 					}
