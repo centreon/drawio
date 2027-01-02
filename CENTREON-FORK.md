@@ -208,7 +208,9 @@ return `${window.localStorage.getItem("centreon-url")}/modules/centreon-map4-web
 Enforces Centreon's size rules:
 
 - WIDGET: minimum dimension of 84
-- RESOURCE/CONTAINER with non-GEOMETRIC style: minimum dimension clamped to 84
+- RESOURCE/CONTAINER with TAG style: minimum dimension of 20
+- RESOURCE/CONTAINER with another non-GEOMETRIC style: minimum dimension clamped
+  to 84
 - RESOURCE/CONTAINER with GEOMETRIC style: dimension clamped to range [20, 84]
 
 #### `handleCentreonStyleChange(cell, cellStyle, value)`
@@ -217,8 +219,13 @@ Called when a cell's Centreon style property changes:
 
 - Switching to GEOMETRIC → resets cell size to 20×20
 - Switching away from GEOMETRIC → resets cell size to 84×84
+- Switching to TAG → tag shape, 130×32, label in the middle
+- Switching away from TAG → back to the image, 84×84 (20×20 for GEOMETRIC)
 - Switching to WEATHER → adds weather overlay
 - Switching away from WEATHER → removes weather overlay
+
+The `setStyleProperties` message applies all its properties in one model update:
+a single Ctrl+Z goes back to the former style.
 
 #### `addWeatherIconToResource(cell)`
 
