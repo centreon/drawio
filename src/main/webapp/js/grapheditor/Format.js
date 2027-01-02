@@ -4208,7 +4208,7 @@ StyleFormatPanel.prototype.init = function()
 					var statusBgAttr = centreonStyle === 'WEATHER'
 						? 'displayWeatherStatusBackgroundColor'
 						: 'useBackgroundStatusColor';
-					if(centreonStyle === 'GEOMETRIC' ||
+					if(centreonStyle === 'GEOMETRIC' || graph.isCentreonImageStyle(centreonStyle) ||
 						(centreonStyle !== 'TAG' && cells[i].getAttribute(statusBgAttr) === 'true'))
 					{
 						hideCentreonResourceFill = true;

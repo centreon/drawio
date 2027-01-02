@@ -93,6 +93,14 @@ label inside. The `centreonTag` shape is in `grapheditor/Shapes.js`; its size
 rules (130 x 32 by default, 20 at least, no maximum width) and its default
 colors are in `grapheditor/Graph.js`.
 
+### Styles drawn with an image of the module
+
+Any other style is an image of the Centreon module with the name of the element
+below. The `centreonImage` shape in `grapheditor/Shapes.js` draws
+`editor/<style in lowercase>.svg`. The first size comes with the
+`setStyleProperties` message (`size`, 200 x 40 by default); the minimum is 20
+(`grapheditor/Graph.js`). A new image needs no change here.
+
 ### `src/main/webapp/js/grapheditor/Actions.js` (+270 lines)
 
 The largest and most functionally rich changed file. Defines how draw.io actions
@@ -208,12 +216,13 @@ return `${window.localStorage.getItem("centreon-url")}/modules/centreon-map4-web
 Enforces Centreon's size rules:
 
 - WIDGET: minimum dimension of 84
-- RESOURCE/CONTAINER with TAG style: minimum dimension of 20
+- RESOURCE/CONTAINER with TAG style, or drawn with an image of the module:
+  minimum dimension of 20
 - RESOURCE/CONTAINER with another non-GEOMETRIC style: minimum dimension clamped
   to 84
 - RESOURCE/CONTAINER with GEOMETRIC style: dimension clamped to range [20, 84]
 
-#### `handleCentreonStyleChange(cell, cellStyle, value)`
+#### `handleCentreonStyleChange(cell, cellStyle, value, imageSize)`
 
 Called when a cell's Centreon style property changes:
 
@@ -221,6 +230,8 @@ Called when a cell's Centreon style property changes:
 - Switching away from GEOMETRIC → resets cell size to 84×84
 - Switching to TAG → tag shape, 130×32, label in the middle
 - Switching away from TAG → back to the image, 84×84 (20×20 for GEOMETRIC)
+- Switching to or away from an image of the module: same as TAG, with the size of
+  `imageSize` (200×40 without it) and the label below
 - Switching to WEATHER → adds weather overlay
 - Switching away from WEATHER → removes weather overlay
 

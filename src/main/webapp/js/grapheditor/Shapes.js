@@ -493,6 +493,27 @@
 	};
 
 	mxCellRenderer.registerShape('centreonTag', CentreonTagShape);
+
+	// [CENTREON] Image of the Centreon module named after the style of the cell. The
+	// own image of the cell is kept for the other styles.
+	function CentreonImageShape()
+	{
+		mxImageShape.call(this);
+	};
+
+	mxUtils.extend(CentreonImageShape, mxImageShape);
+
+	CentreonImageShape.prototype.paintVertexShape = function(c, x, y, w, h)
+	{
+		var name = String(this.style['style']).toLowerCase();
+
+		if(/^[a-z0-9_]+$/.test(name))
+		{
+			c.image(x, y, w, h, Graph.prototype.getCentrenMapImagePath('editor/' + name + '.svg'), true, false, false);
+		}
+	};
+
+	mxCellRenderer.registerShape('centreonImage', CentreonImageShape);
 	
 	// Cube Shape, supports size style
 	function IsoRectangleShape()
