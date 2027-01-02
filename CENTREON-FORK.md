@@ -270,11 +270,6 @@ their labels are managed externally.
 
 ### `src/main/webapp/js/grapheditor/Menus.js` (~54 lines)
 
-#### Edit menu
-
-Added `'editCentreonStyle'` item to the standard edit menu, alongside
-`editData` and `editTooltip`.
-
 #### Right-click context menu (`createPopupMenu` override)
 
 The entire right-click context menu was rewritten. Upstream draw.io's popup
