@@ -156,17 +156,33 @@ async function main()
             en: "You are not allowed to close the last tab.",
             fr: 'Vous ne pouvez pas fermer le dernier onglet.',
           },
+          modern: {
+            fr: 'Moderne',
+          },
+          slimTip: {
+            de: 'Schmal',
+            en: 'Slim',
+            es: 'Fina',
+            fr: 'Fine',
+            pt: 'Fina',
+            'pt-br': 'Fina',
+          },
+          openTip: {
+            de: 'Offen',
+            en: 'Open',
+            es: 'Abierta',
+            fr: 'Ouverte',
+            pt: 'Aberta',
+            'pt-br': 'Aberta',
+          },
         };
       
-          const indexI18 = codes.indexOf('i18n');
-          const indexFr = codes.indexOf('fr');
-          const indexEn = codes.indexOf('en');
-      
-          Object.keys(termsToTranslate).forEach((termToTranslate) => {
-            const translateTermTo = termsToTranslate[termToTranslate];
-            outputFiles[indexI18] += `${termToTranslate}=${termToTranslate}\n`;
-            outputFiles[indexEn] += `${termToTranslate}=${translateTermTo.en}\n`;
-            outputFiles[indexFr] += `${termToTranslate}=${translateTermTo.fr}\n`;
+          const indexes = Object.fromEntries(codes.map((code, index) => [code.toLowerCase(), index]));
+
+          Object.entries(termsToTranslate).forEach(([term, translations]) => {
+            Object.entries({ i18n: term, ...translations }).forEach(([lang, label]) => {
+              outputFiles[indexes[lang]] += `${term}=${label}\n`;
+            });
           });
 
         let outDir = './resources';
