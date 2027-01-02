@@ -148,11 +148,12 @@ an existing CONTAINER cell on the diagram.
 
 #### `editContent` action override
 
-Checks if a CONTAINER cell has both `viewId` and a non-empty `label`. If the
-label matches an existing page name, shows an error (`'pageAlreadyExists'`).
-Otherwise sends event `'createDrawioPageFromContainer'` to the parent. This
-enables Centreon's "drill-down" navigation where clicking a CONTAINER opens a
-dedicated sub-map page.
+Checks if a CONTAINER cell has both `viewId` and a non-empty `label`, then opens
+its map with `enterContainer` (see "Path of the containers"): the tab of the map
+is selected when it is already open, otherwise the event
+`'createDrawioPageFromContainer'` is sent to the parent. This enables Centreon's
+"drill-down" navigation where clicking a CONTAINER opens a dedicated sub-map
+page.
 
 #### `pasteHere` and `duplicate` action overrides
 
