@@ -1477,19 +1477,21 @@ Menus.prototype.hasCentreonData = function(cell)
  */
 Menus.prototype.addPopupMenuMainItem = function(menu, cell, evt)
 {
-	if (this.editorUi.editor.graph.isSelectionEmpty() || !this.hasCentreonData(cell))
+	const graph = this.editorUi.editor.graph;
+	const styleableCells = graph.getSelectionCells().filter((selectedCell) =>
+		['RESOURCE', 'CONTAINER'].includes(selectedCell.getAttribute('type')));
+	const hasSeveral = styleableCells.length > 1;
+
+	if (graph.isSelectionEmpty() || !(hasSeveral || this.hasCentreonData(cell)))
 	{
 		return;
 	}
 
-	const styleableCells = this.editorUi.editor.graph.getSelectionCells().filter((selectedCell) =>
-		['RESOURCE', 'CONTAINER'].includes(selectedCell.getAttribute('type')));
-
 	// "Edit data" also changes the style, but of one element only.
-	const item = (styleableCells.length > 1)
+	const item = hasSeveral
 		? this.addMenuItem(menu, 'editCentreonStyle', null, evt, null,
 			`${mxResources.get('editCentreonStyle')} (${styleableCells.length})`)
-		: this.addMenuItem(menu, 'editData', null, evt);
+		: this.addMenuItem(menu, 'editData', null, cell);
 
 	if (item != null)
 	{
