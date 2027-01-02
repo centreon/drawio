@@ -133,9 +133,11 @@ editor would expose in a confusing raw format.
 
 #### `editCentreonStyle` action (new)
 
-Sends the selected cell's `style` attribute (`'ICON'`, `'WEATHER'`, or
-`'GEOMETRIC'`) to the parent via `postMessage` with event `'setCentreonStyle'`.
-The parent then shows its own style-picker UI.
+Changes the style of several elements at once; for a single one, `editData` is
+enough.
+
+Sends the style of the selected cells to the parent via `postMessage` with event
+`'setCentreonStyle'`. The parent then shows its own style-picker UI.
 
 #### `createMapFromContainer` action (new)
 
@@ -267,11 +269,6 @@ their labels are managed externally.
 
 ### `src/main/webapp/js/grapheditor/Menus.js` (~54 lines)
 
-#### Edit menu
-
-Added `'editCentreonStyle'` item to the standard edit menu, alongside
-`editData` and `editTooltip`.
-
 #### Right-click context menu (`createPopupMenu` override)
 
 The entire right-click context menu was rewritten. Upstream draw.io's popup
@@ -282,7 +279,8 @@ and selection. Centreon's version removes all of these and replaces them with:
 - Arrange items (via `addPopupMenuArrangeItems`)
 - Centreon items, shown conditionally by cell type:
   - `editData` for LINK/MEDIA/RESOURCE/WIDGET/CONTAINER
-  - `editCentreonStyle` for RESOURCE and CONTAINER
+  - `editCentreonStyle` ("Change style (n)") instead of `editData` when several
+    RESOURCE or CONTAINER cells are selected
   - `createMapFromContainer` and `editContent` for CONTAINER cells with both
     `viewId` and `label`
   - LINK_LEGEND widgets and SIMPLE-type links are excluded from Centreon items
