@@ -218,7 +218,7 @@ Enforces Centreon's size rules:
 
 - WIDGET: minimum dimension of 84
 - RESOURCE/CONTAINER with TAG style, or drawn with an image of the module:
-  minimum dimension of 20
+  minimum dimension of 20 (6 for the bullets)
 - RESOURCE/CONTAINER with another non-GEOMETRIC style: minimum dimension clamped
   to 84
 - RESOURCE/CONTAINER with GEOMETRIC style: dimension clamped to range [20, 84]
