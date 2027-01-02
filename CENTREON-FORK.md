@@ -57,7 +57,7 @@ The `save` handler no longer resets `editor.modified = false` after postMessage
 Reduced the font dialog height from 180 to 100 when `Editor.enableWebFonts` is
 false, since the Google Fonts section is removed (see Dialogs.js).
 
-### `src/main/webapp/js/diagramly/Minimal.js` (~35 lines)
+### `src/main/webapp/js/diagramly/Minimal.js` (~320 lines)
 
 Tailored the "min" theme (compact layout) toolbar:
 
@@ -137,9 +137,8 @@ editor would expose in a confusing raw format.
 Changes the style of several elements at once; for a single one, `editData` is
 enough.
 
-Sends the selected cells' `style` attribute (`'ICON'`, `'WEATHER'`, or
-`'GEOMETRIC'`) to the parent via `postMessage` with event `'setCentreonStyle'`.
-The parent then shows its own style-picker UI.
+Sends the style of the selected cells to the parent via `postMessage` with event
+`'setCentreonStyle'`. The parent then shows its own style-picker UI.
 
 #### `createMapFromContainer` action (new)
 
