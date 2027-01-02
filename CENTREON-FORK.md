@@ -300,7 +300,8 @@ controls via the `TextFormatPanel-addFont-stylePanel-ContentEditing` CSS class
 When only links are selected, the Style panel offers their shape (Modern or
 Curved, `curved=1`) and, for the traffic links, the tip of their arrows (Slim or
 Open, `endArrow=classic|open`). These are the only settings of the shape
-which the backend keeps. The fill has no effect on a link: it is not offered.
+which the backend keeps. The color of a link is the one of its line: the fill is
+not offered.
 
 ### `src/main/webapp/js/grapheditor/Shapes.js`
 
@@ -310,7 +311,8 @@ Draws the links as the viewer does: dots at both ends of the simple and status
 links, one line for each direction for the traffic. `getShapeConstructor`
 chooses it from the type of the cell (`type="LINK"`), whatever the saved style:
 the existing maps take the new drawing without being changed. The selection
-outline uses the same shape, and follows the curve.
+outline uses the same shape, and follows the curve, as the label does
+(`getPoint` and `getRelativePoint` of `mxGraphView`).
 
 An end which is not attached to an element of the map has a red ring, and the
 link is dashed: the backend cannot keep it. An end attached to a text, a group or

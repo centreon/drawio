@@ -4645,6 +4645,8 @@ StyleFormatPanel.prototype.addCentreonLinkStyle = function(links)
 		row.style.cssText = 'display:flex;align-items:center;padding:4px 0;';
 		var title = document.createElement('span');
 		title.style.cssText = 'flex:0 0 44px;';
+		row.setAttribute('role', 'group');
+		row.setAttribute('aria-label', label);
 		mxUtils.write(title, label);
 		row.appendChild(title);
 
