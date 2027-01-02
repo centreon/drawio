@@ -131,12 +131,13 @@ var CentreonDock = function(ui, key, side, width, isOpened, fn)
 		layout();
 	};
 
-	// A value is being typed, or a dialog opened from the panel is displayed.
+	// A value is being typed, or a menu or a dialog opened from the panel is displayed.
 	function isUsed()
 	{
 		var active = document.activeElement;
 
-		return ui.dialog != null || (panel.contains(active) &&
+		return root.matches(':hover') || ui.dialog != null || ui.currentMenu != null ||
+			(panel.contains(active) &&
 			(active.nodeName == 'SELECT' || active.nodeName == 'TEXTAREA' ||
 			(active.nodeName == 'INPUT' && active.type != 'checkbox' && active.type != 'radio')));
 	};
@@ -146,7 +147,11 @@ var CentreonDock = function(ui, key, side, width, isOpened, fn)
 		window.clearTimeout(timer);
 		timer = window.setTimeout(function()
 		{
-			if (!isUsed())
+			if (isUsed())
+			{
+				hideLater();
+			}
+			else
 			{
 				setHovered(false);
 			}
@@ -162,11 +167,18 @@ var CentreonDock = function(ui, key, side, width, isOpened, fn)
 		}
 	};
 
-	mxEvent.addListener(root, 'mouseenter', function()
+	// The keyboard goes back to the diagram after a click, to its button otherwise.
+	function setFocus(evt, button)
+	{
+		((evt.detail > 0) ? ui.editor.graph.container : button).focus();
+	};
+
+	mxEvent.addListener(root, 'mouseenter', function(evt)
 	{
 		window.clearTimeout(timer);
 
-		if (!isOpened && !isHovered)
+		// Not while an element is being dragged.
+		if (!isOpened && !isHovered && evt.buttons == 0)
 		{
 			timer = window.setTimeout(function()
 			{
@@ -176,14 +188,15 @@ var CentreonDock = function(ui, key, side, width, isOpened, fn)
 	});
 	mxEvent.addListener(root, 'mouseleave', hideLater);
 	mxEvent.addListener(document, 'pointerdown', onPointerDown);
-	mxEvent.addListener(bar, 'click', function()
+	mxEvent.addListener(bar, 'click', function(evt)
 	{
 		setOpened(true);
-		toggle.focus();
+		setFocus(evt, toggle);
 	});
-	mxEvent.addListener(toggle, 'click', function()
+	mxEvent.addListener(toggle, 'click', function(evt)
 	{
 		setOpened(!isOpened);
+		setFocus(evt, (isOpened) ? toggle : bar);
 	});
 
 	this.window =
@@ -249,7 +262,15 @@ CentreonDock.addStyle = function()
 		'.centreonDockToggle { width: 24px; height: 24px; padding: 0 0 3px; border: none; border-radius: 4px;' +
 			' background: none; color: inherit; font-size: 20px; line-height: 20px; cursor: pointer; }' +
 		'.centreonDockContent { position: absolute; top: 36px; bottom: 0; left: 0; right: 0; overflow: hidden; }' +
-		'.centreonDockContent > .geSidebarContainer { width: 100%; height: 100%; }';
+		'.centreonDockContent > .geSidebarContainer { width: 100%; height: 100%; }' +
+		// The fields and the buttons had their style from the windows.
+		'.centreonDockContent button, .centreonDockContent input, .centreonDockContent select,' +
+			' .centreonDockContent textarea { box-sizing: border-box; padding: 0; font-family: inherit; }' +
+		'.centreonDockContent button { min-width: 0; padding: 2px; border: 1px solid #d8d8d8; border-radius: 5px;' +
+			' background: none; color: ' + ((isDark) ? '#ccc' : '#353535') + '; }' +
+		'.centreonDockContent button:hover { border-color: #b1b1b1; }' +
+		'.centreonDockContent button:active { opacity: 0.6; }' +
+		'.centreonDockContent button.geColorBtn { padding: 0; }';
 	document.getElementsByTagName('head')[0].appendChild(CentreonDock.styleElt);
 };
 
@@ -288,7 +309,7 @@ EditorUi.initMinimalTheme = function()
 			
 			if (ui.formatWindow == null)
 			{
-				ui.formatWindow = new CentreonDock(ui, 'format', 'right', 240, iw < 1000,
+				ui.formatWindow = new CentreonDock(ui, 'format', 'right', 240, visible == null,
 					function(container)
 				{
 					var format = ui.createFormat(container);
@@ -433,7 +454,7 @@ EditorUi.initMinimalTheme = function()
 	
 			if (ui.sidebarWindow == null)
 			{
-				ui.sidebarWindow = new CentreonDock(ui, 'shapes', 'left', 212, iw < 1000,
+				ui.sidebarWindow = new CentreonDock(ui, 'shapes', 'left', 212, visible == null,
 					function(container)
 				{
 					createSidebar(ui, container);
@@ -636,7 +657,7 @@ EditorUi.initMinimalTheme = function()
 			this.formatWindow.window.setEnabled(enabled);
 		}
 	};
-	
+
 	// The docked panels are not windows to hide when a file is closed: they come
 	// back as the user left them.
 	var editorUiGetWindows = EditorUi.prototype.getWindows;

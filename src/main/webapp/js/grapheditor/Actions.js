@@ -739,23 +739,16 @@ Actions.prototype.init = function()
 			graph.startEditingAtCell();
 		}
 	}, null, null, 'F2/Enter');
-	this.addAction('editData...', function()
+	this.addAction('editData...', function(target)
 	{
+		// From the context menu: the clicked element, among the selected ones.
+		if (target instanceof mxCell)
+		{
+			graph.setSelectionCell(target);
+		}
+
 		var cell = graph.getSelectionCell() || graph.getModel().getRoot();
-		if(!cell || !cell.value) {
-			return;
-		}
-		const contextualMenuCellType = ['LINK','MEDIA', 'RESOURCE', 'WIDGET','CONTAINER']
-		const typeCell = cell.getAttribute('type');
-
-		if (typeCell === 'WIDGET' && cell.getAttribute('widgetType') === 'LINK_LEGEND') {
-			return;
-		}
-		if (typeCell === 'LINK' && cell.getAttribute('linkType') === 'SIMPLE') {
-			return;
-		}
-
-		if (!contextualMenuCellType.includes(typeCell)) {
+		if(!cell || !cell.value || !ui.menus.hasCentreonData(cell)) {
 			return;
 		}
 

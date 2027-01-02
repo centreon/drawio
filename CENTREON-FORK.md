@@ -59,10 +59,11 @@ false, since the Google Fonts section is removed (see Dialogs.js).
 
 ### `src/main/webapp/js/diagramly/Minimal.js` (~35 lines)
 
-Tailored the "min" theme (compact layout with floating panels) toolbar:
+Tailored the "min" theme (compact layout) toolbar:
 
 - Removed sharing, external storage, and template insertion items
-- Kept floating format and sidebar panels that Centreon's map editor uses
+- Kept the Shapes and Format panels that Centreon's map editor uses, docked on
+  the sides (see `CentreonDock` below)
 - Preserved page tab container styling (`tabContainer.style.right = '70px'`)
   to make room for the zoom level indicator
 
@@ -95,11 +96,11 @@ colors are in `grapheditor/Graph.js`.
 
 ### Styles drawn with an image of the module
 
-Any other style, `SWITCH` for example, is an image of the Centreon module with
-the name of the element below. The `centreonImage` shape in
-`grapheditor/Shapes.js` draws `editor/<style in lowercase>.svg`. The first size
-comes with the `setStyleProperties` message (`size`, 200 x 40 by default); the
-minimum is 20 (`grapheditor/Graph.js`). A new image needs no change here.
+Any other style is an image of the Centreon module with the name of the element
+below. The `centreonImage` shape in `grapheditor/Shapes.js` draws
+`editor/<style in lowercase>.svg`. The first size comes with the
+`setStyleProperties` message (`size`, 200 x 40 by default); the minimum is 20
+(`grapheditor/Graph.js`). A new image needs no change here.
 
 ### `src/main/webapp/js/grapheditor/Actions.js` (+270 lines)
 
@@ -219,17 +220,27 @@ return `${window.localStorage.getItem("centreon-url")}/modules/centreon-map4-web
 Enforces Centreon's size rules:
 
 - WIDGET: minimum dimension of 84
-- RESOURCE/CONTAINER with non-GEOMETRIC style: minimum dimension clamped to 84
+- RESOURCE/CONTAINER with TAG style, or drawn with an image of the module:
+  minimum dimension of 20
+- RESOURCE/CONTAINER with another non-GEOMETRIC style: minimum dimension clamped
+  to 84
 - RESOURCE/CONTAINER with GEOMETRIC style: dimension clamped to range [20, 84]
 
-#### `handleCentreonStyleChange(cell, cellStyle, value)`
+#### `handleCentreonStyleChange(cell, cellStyle, value, imageSize)`
 
 Called when a cell's Centreon style property changes:
 
 - Switching to GEOMETRIC → resets cell size to 20×20
 - Switching away from GEOMETRIC → resets cell size to 84×84
+- Switching to TAG → tag shape, 130×32, label in the middle
+- Switching away from TAG → back to the image, 84×84 (20×20 for GEOMETRIC)
+- Switching to or away from an image of the module: same as TAG, with the size of
+  `imageSize` (200×40 without it) and the label below
 - Switching to WEATHER → adds weather overlay
 - Switching away from WEATHER → removes weather overlay
+
+The `setStyleProperties` message applies all its properties in one model update:
+a single Ctrl+Z goes back to the former style.
 
 #### `addWeatherIconToResource(cell)`
 
@@ -259,11 +270,6 @@ These widgets display dynamic content from Centreon's monitoring system and
 their labels are managed externally.
 
 ### `src/main/webapp/js/grapheditor/Menus.js` (~54 lines)
-
-#### Edit menu
-
-Added `'editCentreonStyle'` item to the standard edit menu, alongside
-`editData` and `editTooltip`.
 
 #### Right-click context menu (`createPopupMenu` override)
 
