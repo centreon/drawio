@@ -322,7 +322,7 @@ This replaces an earlier workaround that hid only individual content-editing
 controls via the `TextFormatPanel-addFont-stylePanel-ContentEditing` CSS class
 (removed from `styles/centreon.css`).
 
-### `src/main/webapp/js/diagramly/Pages.js` (~160 lines)
+### `src/main/webapp/js/diagramly/Pages.js` (~360 lines)
 
 #### `DiagramPage` prototype extensions
 
